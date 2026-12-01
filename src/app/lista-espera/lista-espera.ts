@@ -7,6 +7,8 @@ export class ListaEspera {
   private sb = inject(Supabase).cliente;
 
   async anotarme(funcionId: number) {
+    const { error: errorBorrar } = await this.sb.from('lista_espera').delete().eq('funcion_id', funcionId).in('estado', ['vencido', 'compro']);
+    if (errorBorrar) throw errorBorrar;
     const { error } = await this.sb.from('lista_espera').insert({ funcion_id: funcionId });
     if (error) throw error;
   }
