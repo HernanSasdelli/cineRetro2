@@ -62,7 +62,22 @@ export class Compra implements OnInit, OnDestroy {
     this.comprasService.dejarDeEscucharButacas();
   }
 
+ /* EL CARTEL DE COMPRADA POR OTRO ME APARECE EN MI COMPRA
+ async actualizarOcupadas() {
+    this.ocupadas.set(await this.comprasService.traerOcupadas(this.funcionId));
+    for (const butaca of this.elegidas()) {
+      if (this.ocupadas().includes(butaca)) {
+        this.quitarButaca(butaca);
+        this.error.set('La butaca ' + butaca + ' la acaba de comprar otra persona.');
+      }
+    }
+  }*/
+
+  //Agregue un iff si esta comprando, asi no me aparece el cartel a mi
   async actualizarOcupadas() {
+    if (this.comprando()) {
+      return;
+    }
     this.ocupadas.set(await this.comprasService.traerOcupadas(this.funcionId));
     for (const butaca of this.elegidas()) {
       if (this.ocupadas().includes(butaca)) {
@@ -71,6 +86,7 @@ export class Compra implements OnInit, OnDestroy {
       }
     }
   }
+
 
   async cargarDatosDelCliente() {
     const perfil = this.auth.perfil();

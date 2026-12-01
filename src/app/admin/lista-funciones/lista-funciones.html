@@ -3,6 +3,9 @@
   <a routerLink="/admin/funciones/nueva" class="btn">Nuevas funciones</a>
 </div>
 
+@if (mensaje()) {
+  <p class="exito">{{ mensaje() }}</p>
+}
 @if (error()) {
   <p class="error">{{ error() }}</p>
 }

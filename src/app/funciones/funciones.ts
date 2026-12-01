@@ -24,6 +24,7 @@ export class Funciones {
       .from('funciones')
       .select('*, peliculas(titulo), salas(nombre)')
       .gte('inicio', new Date().toISOString())
+      .is('cancelada_en', null)//frena las canceladas
       .order('inicio');
     if (error) throw error;
     return data as FuncionConDatos[];
@@ -36,6 +37,7 @@ export class Funciones {
         .select('*, peliculas(titulo), salas(nombre)')
         .eq('pelicula_id', peliculaId)
         .gte('inicio', new Date().toISOString())
+        .is('cancelada_en', null)
         .order('inicio');
     if (error) throw error;
     return data as FuncionConDatos[];
@@ -65,5 +67,13 @@ export class Funciones {
   async eliminarFuncion(id: number) {
     const { error } = await this.sb.from('funciones').delete().eq('id', id);
     if (error) throw error;
+  }
+
+
+
+  async cancelarFuncion(id: number): Promise<number> {
+    const { data, error } = await this.sb.rpc('cancelar_funcion', { p_funcion_id: id });
+    if (error) throw error;
+    return data as number;
   }
 }

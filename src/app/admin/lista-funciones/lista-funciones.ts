@@ -18,6 +18,7 @@ export class ListaFunciones implements OnInit {
 
   funciones = signal<FuncionConDatos[]>([]);
   error = signal('');
+  mensaje = signal('');
 
   async ngOnInit() {
     await this.cargarFunciones();
@@ -36,15 +37,29 @@ export class ListaFunciones implements OnInit {
       return;
     }
     this.error.set('');
+    this.mensaje.set('');
     try {
       await this.funcionesService.eliminarFuncion(f.id);
       await this.cargarFunciones();
     } catch (e: any) {
       if (e.code === '23503') {
-        this.error.set('No se puede eliminar: ya tiene entradas vendidas.');
+        await this.cancelarFuncionConVentas(f);
       } else {
         this.error.set('No se pudo eliminar la función.');
       }
+    }
+  }
+
+  async cancelarFuncionConVentas(f: FuncionConDatos) {
+    if (!confirm('La función tiene entradas vendidas. ¿Cancelarla y devolver el total como crédito a los clientes?')) {
+      return;
+    }
+    try {
+      const compras = await this.funcionesService.cancelarFuncion(f.id);
+      await this.cargarFunciones();
+      this.mensaje.set('Función cancelada. Se devolvieron ' + compras + ' compras como crédito.');
+    } catch {
+      this.error.set('No se pudo cancelar la función.');
     }
   }
 }
