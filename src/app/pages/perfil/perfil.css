@@ -1,0 +1,129 @@
+.perfil {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 24px;
+  align-items: start;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.tarjeta {
+  max-width: none;
+  margin: 0;
+}
+
+.ficha {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.ficha h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.ficha__iniciales {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--bordo);
+  color: var(--tarjeta);
+  font-family: var(--fuente-titulo);
+  font-size: 2rem;
+}
+
+.ficha__correo {
+  margin: 0;
+  color: var(--gris);
+}
+
+.ficha__datos {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  width: 100%;
+  margin: 12px 0;
+  padding-top: 12px;
+  border-top: 1px dashed var(--gris);
+  text-align: left;
+}
+
+.ficha__datos dt {
+  color: var(--gris);
+}
+
+.ficha__datos dd {
+  margin: 0;
+  text-align: right;
+}
+
+.ficha .btn {
+  width: 100%;
+  text-align: center;
+}
+
+.cuenta {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.saldos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.saldo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.saldo strong {
+  font-family: var(--fuente-titulo);
+  font-size: 2rem;
+  color: var(--bordo);
+}
+
+.cuenta h2 {
+  margin-top: 0;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla th,
+.tabla td {
+  padding: 8px;
+  border-bottom: 1px solid var(--gris);
+  text-align: left;
+}
+
+.tabla .derecha {
+  text-align: right;
+}
+
+.suma {
+  color: var(--exito);
+}
+
+.resta {
+  color: var(--error);
+}
+
+@media (max-width: 800px) {
+  .perfil {
+    grid-template-columns: 1fr;
+  }
+}

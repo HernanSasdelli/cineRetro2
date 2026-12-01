@@ -1,0 +1,76 @@
+<h2>Informes</h2>
+
+<div class="filtros no-imprimir">
+  <button type="button" class="btn btn--linea" (click)="btnVerUltimaSemana()">Última semana</button>
+  <button type="button" class="btn btn--linea" (click)="btnVerUltimoMes()">Último mes</button>
+  <label>Desde <input type="date" [(ngModel)]="desde"></label>
+  <label>Hasta <input type="date" [(ngModel)]="hasta"></label>
+  <button type="button" class="btn" (click)="btnBuscar()">Ver</button>
+</div>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (cargando()) {
+  <p class="nota">Cargando...</p>
+} @else if (informe(); as informe) {
+  <p class="nota">Del {{ desde() + 'T00:00' | date:'dd/MM/yyyy' }} al {{ hasta() + 'T00:00' | date:'dd/MM/yyyy' }}</p>
+
+  <div class="totales">
+    <div class="tarjeta">
+      <span>Facturado</span>
+      <strong>{{ informe.total | currency:'ARS':'symbol-narrow' }}</strong>
+    </div>
+    <div class="tarjeta">
+      <span>Entradas vendidas</span>
+      <strong>{{ informe.entradas }}</strong>
+    </div>
+  </div>
+
+  <div class="acciones no-imprimir">
+    <button type="button" class="btn btn--linea" (click)="btnDescargarExcel()">Descargar Excel</button>
+    <button type="button" class="btn btn--linea" (click)="btnGuardarPdf()">Guardar PDF</button>
+  </div>
+
+  <h3>Facturación por día</h3>
+  <table class="tabla">
+    <thead>
+      <tr><th>Día</th><th>Entradas</th><th>Facturación</th><th></th></tr>
+    </thead>
+    <tbody>
+      @for (dia of informe.dias; track dia.fecha) {
+        <tr>
+          <td>{{ dia.fecha + 'T00:00' | date:'dd/MM/yyyy' }}</td>
+          <td>{{ dia.entradas }}</td>
+          <td>{{ dia.total | currency:'ARS':'symbol-narrow' }}</td>
+          <td class="celda-barra"><div class="barra" [style.width.%]="calcularAnchoBarra(dia.total, totalesPorDia())"></div></td>
+        </tr>
+      } @empty {
+        <tr><td colspan="4">No hubo ventas en esas fechas.</td></tr>
+      }
+    </tbody>
+  </table>
+
+  <h3>Películas más vistas</h3>
+  @for (pelicula of informe.peliculas; track pelicula.titulo) {
+    <div class="grafico">
+      <span class="grafico__nombre">{{ pelicula.titulo }}</span>
+      <div class="grafico__barra"><div class="barra" [style.width.%]="calcularAnchoBarra(pelicula.entradas, entradasPorPelicula())"></div></div>
+      <span class="grafico__valor">{{ pelicula.entradas }}</span>
+    </div>
+  } @empty {
+    <p class="nota">Sin datos.</p>
+  }
+
+  <h3>Candy más vendido</h3>
+  @for (producto of informe.candy; track producto.nombre) {
+    <div class="grafico">
+      <span class="grafico__nombre">{{ producto.nombre }}</span>
+      <div class="grafico__barra"><div class="barra barra--candy" [style.width.%]="calcularAnchoBarra(producto.cantidad, cantidadesPorProducto())"></div></div>
+      <span class="grafico__valor">{{ producto.cantidad }}</span>
+    </div>
+  } @empty {
+    <p class="nota">Sin datos.</p>
+  }
+}

@@ -112,3 +112,15 @@
     max-width: 280px;
   }
 }
+
+/*PREVENTA*/
+.proximamente {
+  padding: 16px;
+  border: 2px dashed var(--naranja);
+  border-radius: var(--radio);
+}
+
+.preventa {
+  color: var(--naranja);
+  font-family: var(--fuente-titulo);
+}

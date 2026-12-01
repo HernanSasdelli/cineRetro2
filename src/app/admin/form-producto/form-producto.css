@@ -1,0 +1,28 @@
+.tarjeta {
+  max-width: 600px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vista-previa {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: var(--radio);
+}
+
+.botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

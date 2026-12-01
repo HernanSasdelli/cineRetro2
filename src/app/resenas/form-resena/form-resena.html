@@ -1,0 +1,21 @@
+<form [formGroup]="form" (ngSubmit)="btnPublicarResena()">
+  <select formControlName="estrellas">
+    <option [ngValue]="null" disabled>Tu puntaje</option>
+    @for (puntaje of puntajes; track puntaje) {
+      <option [ngValue]="puntaje">{{ puntaje }} ★</option>
+    }
+  </select>
+
+  <textarea formControlName="comentario" rows="2" placeholder="Comentario (opcional)"></textarea>
+  @if (form.controls.comentario.hasError('maxlength')) {
+    <small class="error">Máximo 200 caracteres</small>
+  }
+
+  @if (error()) {
+    <small class="error">{{ error() }}</small>
+  }
+
+  <button type="submit" class="btn" [disabled]="form.invalid || publicando()">
+    {{ publicando() ? 'Publicando...' : 'Publicar' }}
+  </button>
+</form>

@@ -50,7 +50,7 @@ export class Funciones {
   async traerUnaFuncion(id: number): Promise<FuncionConDatos> {
   const { data, error } = await this.sb
     .from('funciones')
-    .select('*, peliculas(titulo, restriccion_edad), salas(nombre)')
+    .select('*, peliculas(titulo, restriccion_edad, fecha_estreno, precio_preventa), salas(nombre)')
     .eq('id', id)
     .single();
   if (error) throw error;

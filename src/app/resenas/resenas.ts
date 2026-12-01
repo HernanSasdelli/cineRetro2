@@ -11,4 +11,13 @@ export class Resenas {
     if (error) throw error;
     return data as Resena[];
   }
+
+  async publicarResena(peliculaId: number, estrellas: number, comentario: string) {
+    const { error } = await this.sb.from('resenas').insert({
+      pelicula_id: peliculaId,
+      estrellas: estrellas,
+      comentario: comentario || null,
+    });
+    if (error) throw error;
+  }
 }

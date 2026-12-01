@@ -74,4 +74,24 @@ export class Peliculas {
     if (error) throw error;
     return data as number[];
   }
+
+  calcularInicioPreventa(pelicula: Pelicula): Date {
+    const inicio = new Date(pelicula.fecha_estreno + 'T00:00');
+    inicio.setDate(inicio.getDate() - 7);
+    return inicio;
+  }
+
+  calcularEstado(pelicula: Pelicula): 'cartelera' | 'preventa' | 'proximamente' {
+    if (!pelicula.fecha_estreno) {
+      return 'cartelera';
+    }
+    const hoy = new Date();
+    if (new Date(pelicula.fecha_estreno + 'T00:00') <= hoy) {
+      return 'cartelera';
+    }
+    if (pelicula.tiene_preventa && this.calcularInicioPreventa(pelicula) <= hoy) {
+      return 'preventa';
+    }
+    return 'proximamente';
+  }
 }

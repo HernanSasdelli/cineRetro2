@@ -20,7 +20,7 @@ export interface Funcion {
 }
 
 export interface FuncionConDatos extends Funcion {
-  peliculas: { titulo: string; restriccion_edad?: number };
+  peliculas: { titulo: string; restriccion_edad?: number; fecha_estreno?: string | null; precio_preventa?: number | null };
   salas: { nombre: string };
 }
 

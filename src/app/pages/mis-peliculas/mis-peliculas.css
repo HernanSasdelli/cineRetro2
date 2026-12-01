@@ -1,0 +1,114 @@
+:host {
+  display: block;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.columnas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.columna {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.columna h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--bordo);
+}
+
+.cantidad {
+  padding: 0 10px;
+  border-radius: var(--radio);
+  background: var(--bordo);
+  color: var(--tarjeta);
+  font-size: 1rem;
+}
+
+.tarjeta {
+  max-width: none;
+  margin: 0;
+  padding: 12px;
+}
+
+.fila {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.fila img {
+  flex: 0 0 70px;
+  width: 70px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: var(--radio);
+}
+
+.datos {
+  min-width: 0;
+}
+
+.datos h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+
+.datos p {
+  margin: 2px 0;
+  font-size: 0.85rem;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.acciones .btn {
+  margin: 0;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+}
+
+.cancelada {
+  opacity: 0.6;
+}
+
+.sello {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 2px solid var(--error);
+  color: var(--error);
+  font-family: var(--fuente-titulo);
+}
+
+.exito {
+  color: var(--exito);
+}
+
+@media (max-width: 900px) {
+  .columnas {
+    grid-template-columns: 1fr;
+  }
+}
+.mi-resena {
+  color: var(--bordo);
+  font-size: 1rem;
+}
+
+.mi-comentario {
+  font-style: italic;
+}

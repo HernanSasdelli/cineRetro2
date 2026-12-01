@@ -1,4 +1,23 @@
+
+@for (aviso of avisos(); track aviso.id) {
+  <div class="aviso">
+    <span>¡Ya salió a la venta <strong>{{ aviso.titulo }}</strong>!</span>
+    <a [routerLink]="['/pelicula', aviso.id]" class="btn">Ver funciones</a>
+    <button type="button" class="aviso__cerrar" (click)="btnCerrarAviso(aviso)">✕</button>
+  </div>
+}
+
 <h1>Cartelera</h1>
+
+<div class="buscador">
+  <input type="search" placeholder="Buscar por título" [(ngModel)]="textoBuscado">
+  <select [(ngModel)]="generoElegido">
+    <option [ngValue]="null">Todos los géneros</option>
+    @for (genero of generos(); track genero.id) {
+      <option [ngValue]="genero.id">{{ genero.nombre }}</option>
+    }
+  </select>
+</div>
 
 @if (cargando()) {
   <p class="nota">Cargando cartelera...</p>
@@ -6,17 +25,35 @@
   <p class="error">{{ error() }}</p>
 } @else {
   <div class="grilla">
-    @for (p of peliculas(); track p.id; let i = $index) {
-      @if (i < masVendidas().length) {
+    @for (p of filtrarPorEstado('cartelera') | filtrarPeliculas:textoBuscado():generoElegido(); track p.id) {
+      @if (buscarPuesto(p) > 0) {
         <div class="destacada">
-          <span class="destacada__franja">MÁS VENDIDA #{{ i + 1 }}</span>
-          <app-tarjeta-pelicula [appDestacada]="i + 1" [pelicula]="p" (elegida)="recibirPelicula($event)"></app-tarjeta-pelicula>
+          <span class="destacada__franja">MÁS VENDIDA #{{ buscarPuesto(p) }}</span>
+          <app-tarjeta-pelicula [appDestacada]="buscarPuesto(p)" [pelicula]="p" (elegida)="recibirPelicula($event)"></app-tarjeta-pelicula>
         </div>
       } @else {
         <app-tarjeta-pelicula [pelicula]="p" (elegida)="recibirPelicula($event)"></app-tarjeta-pelicula>
       }
     } @empty {
-      <p class="nota">No hay películas en cartelera.</p>
+      <p class="nota">Ninguna película coincide con la búsqueda.</p>
     }
   </div>
+
+  @if (filtrarPorEstado('preventa').length > 0) {
+    <h2 class="seccion">Preventa</h2>
+    <div class="grilla">
+      @for (p of filtrarPorEstado('preventa'); track p.id) {
+        <app-tarjeta-pelicula [pelicula]="p" (elegida)="recibirPelicula($event)"></app-tarjeta-pelicula>
+      }
+    </div>
+  }
+
+  @if (filtrarPorEstado('proximamente').length > 0) {
+    <h2 class="seccion">Próximamente</h2>
+    <div class="grilla">
+      @for (p of filtrarPorEstado('proximamente'); track p.id) {
+        <app-tarjeta-pelicula [pelicula]="p" (elegida)="recibirPelicula($event)"></app-tarjeta-pelicula>
+      }
+    </div>
+  }
 }

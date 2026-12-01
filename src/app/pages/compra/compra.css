@@ -60,3 +60,28 @@ label {
     grid-template-columns: 1fr;
   }
 }
+
+
+.candy {
+  margin-top: 32px;
+  max-width: 800px;
+}
+
+/*el menos se pasa de renglon */
+.linea {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+}
+
+.linea span:last-child {
+  white-space: nowrap;
+}
+
+
+.preventa {
+  margin: 0;
+  color: var(--naranja);
+  font-family: var(--fuente-titulo);
+}

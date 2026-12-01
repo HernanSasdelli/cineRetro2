@@ -13,9 +13,28 @@ label {
 .btn {
   margin-top: 8px;
 }
+
 .acceso-rapido {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-top: 16px;
+}
+
+.clave {
+  display: flex;
+  gap: 4px;
+}
+
+.clave input {
+  flex: 1;
+}
+
+.ojito {
+  margin-top: 0;
+  padding: 0 10px;
+  border: 1px solid var(--gris);
+  border-radius: var(--radio);
+  background: var(--tarjeta);
+  cursor: pointer;
 }

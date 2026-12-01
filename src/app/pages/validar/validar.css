@@ -1,0 +1,51 @@
+.validar {
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+form input {
+  font-size: 1.4rem;
+  letter-spacing: 3px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.datos p {
+  margin: 4px 0;
+}
+
+.bloque {
+  padding: 12px;
+  border: 1px solid var(--gris);
+  border-radius: var(--radio);
+}
+
+.bloque h3 {
+  margin-top: 0;
+}
+
+.aviso {
+  color: var(--error);
+}
+
+.sello {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 3px solid var(--error);
+  color: var(--error);
+  font-family: var(--fuente-titulo);
+}
+
+.exito {
+  color: var(--exito);
+  font-weight: bold;
+}

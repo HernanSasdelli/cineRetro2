@@ -16,6 +16,7 @@ export class Login {
 
   error = signal('');
   enviando = signal(false);
+  mostrarClave = signal(false);
 
   form = new FormGroup({
     correo: new FormControl('', [Validators.required, Validators.email]),
@@ -26,6 +27,10 @@ export class Login {
     this.form.setValue({ correo: correo, clave: clave });
   }
 
+  btnMostrarClave() {
+    this.mostrarClave.set(!this.mostrarClave());
+  }
+
   async ingresar() {
     this.error.set('');
     this.enviando.set(true);
@@ -33,6 +38,8 @@ export class Login {
       await this.auth.login(this.form.value.correo!, this.form.value.clave!);
       if (this.auth.perfil()?.rol === 'admin') {
         this.router.navigate(['/admin']);
+      } else if (this.auth.perfil()?.rol === 'empleado') {
+        this.router.navigate(['/validar']);
       } else {
         this.router.navigate(['/cartelera']);
       }

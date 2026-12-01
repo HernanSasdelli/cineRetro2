@@ -1,0 +1,39 @@
+@if (filtrarCombos().length > 0) {
+  <h3>Combos</h3>
+  <p class="nota">Cada combo incluye una entrada.</p>
+  @for (combo of filtrarCombos(); track combo.id) {
+    <div class="item combo">
+      <img [src]="combo.banner_url || combo.imagen_url" [alt]="combo.nombre">
+      <div class="datos">
+        <strong>{{ combo.nombre }}</strong>
+        <small>{{ combo.descripcion }}</small>
+        <span>{{ combo.precio | currency:'ARS':'symbol-narrow' }}</span>
+      </div>
+      <div class="contador">
+        <button type="button" [disabled]="cantidadElegida(combo) === 0" (click)="btnRestar(combo)">−</button>
+        <span>{{ cantidadElegida(combo) }}</span>
+        <button type="button" [disabled]="!puedeAgregarCombo()" (click)="btnSumar(combo)">+</button>
+      </div>
+    </div>
+  }
+}
+
+@for (categoria of categorias; track categoria) {
+  @if (filtrarPorCategoria(categoria).length > 0) {
+    <h3>{{ categoria }}</h3>
+    @for (producto of filtrarPorCategoria(categoria); track producto.id) {
+      <div class="item">
+        <img [src]="producto.imagen_url" [alt]="producto.nombre">
+        <div class="datos">
+          <strong>{{ producto.nombre }}</strong>
+          <span>{{ producto.precio | currency:'ARS':'symbol-narrow' }}</span>
+        </div>
+        <div class="contador">
+          <button type="button" [disabled]="cantidadElegida(producto) === 0" (click)="btnRestar(producto)">−</button>
+          <span>{{ cantidadElegida(producto) }}</span>
+          <button type="button" (click)="btnSumar(producto)">+</button>
+        </div>
+      </div>
+    }
+  }
+}

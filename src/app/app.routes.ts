@@ -35,6 +35,24 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/entrada/entrada').then(m => m.Entrada),
   },
   {
+    path: 'validar',
+    canActivate: [conSesionGuard, rolGuard],
+    data: { roles: ['empleado', 'admin'] },
+    loadComponent: () => import('./pages/validar/validar').then(m => m.Validar),
+  },
+  {
+    path: 'validar/:codigo',
+    canActivate: [conSesionGuard, rolGuard],
+    data: { roles: ['empleado', 'admin'] },
+    loadComponent: () => import('./pages/validar/validar').then(m => m.Validar),
+  },
+  {
+    path: 'mis-peliculas',
+    canActivate: [conSesionGuard, rolGuard],
+    data: { roles: ['cliente'] },
+    loadComponent: () => import('./pages/mis-peliculas/mis-peliculas').then(m => m.MisPeliculas),
+  },
+  {
     path: 'perfil',
     canActivate: [conSesionGuard],
     loadComponent: () => import('./pages/perfil/perfil').then(m => m.Perfil),
@@ -75,7 +93,7 @@ export const routes: Routes = [
         data: { roles: ['admin'] },
         loadComponent: () => import('./admin/form-funcion/form-funcion').then(m => m.FormFuncion),
       },
-            {
+      {
         path: 'precios',
         data: { roles: ['admin'] },
         loadComponent: () => import('./admin/lista-precios/lista-precios').then(m => m.ListaPrecios),
@@ -90,6 +108,28 @@ export const routes: Routes = [
         data: { roles: ['admin'] },
         loadComponent: () => import('./admin/form-cupon/form-cupon').then(m => m.FormCupon),
       },
+
+      {
+        path: 'productos',
+        data: { roles: ['admin'] },
+        loadComponent: () => import('./admin/lista-productos/lista-productos').then(m => m.ListaProductos),
+      },
+      {
+        path: 'productos/nuevo',
+        data: { roles: ['admin'] },
+        loadComponent: () => import('./admin/form-producto/form-producto').then(m => m.FormProducto),
+      },
+      {
+        path: 'informes',
+        data: { roles: ['admin'] },
+        loadComponent: () => import('./admin/informes/informes').then(m => m.InformesAdmin),
+      },
+      {
+        path: 'log',
+        data: { roles: ['admin'] },
+        loadComponent: () => import('./admin/log/log').then(m => m.Log),
+      },
+
       {
         path: 'peliculas/:id',
         data: { roles: ['admin'] },

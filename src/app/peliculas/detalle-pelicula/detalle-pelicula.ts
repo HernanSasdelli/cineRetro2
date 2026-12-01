@@ -10,6 +10,9 @@ import { Resena } from '../../resenas/resena';
 import { DuracionPipe } from '../../pipes/duracion-pipe';
 import { EstrellasPipe } from '../../pipes/estrellas-pipe';
 
+import { Auth } from '../../compartidos/auth';
+import { Alertas } from '../../alertas/alertas';
+
 @Component({
   imports: [RouterLink, CurrencyPipe, DatePipe, DuracionPipe, EstrellasPipe],
   selector: 'app-detalle-pelicula',
@@ -23,10 +26,14 @@ export class DetallePelicula implements OnInit {
   private funcionesService = inject(Funciones);
   private resenasService = inject(Resenas);
 
+  private alertasService = inject(Alertas);
+  auth = inject(Auth);
+
   pelicula = signal<Pelicula | null>(null);
   funciones = signal<FuncionConDatos[]>([]);
   diaElegido = signal('');
   resenas = signal<Resena[]>([]);
+  tieneAlerta = signal(false);
 
   ngOnInit() {
     this.ruta.paramMap.subscribe(async params => {
@@ -37,6 +44,7 @@ export class DetallePelicula implements OnInit {
         this.pelicula.set(await this.peliculasService.traerUnaPelicula(Number(id)));
         await this.cargarFunciones(Number(id));
         await this.cargarResenas(Number(id));
+        await this.cargarMiAlerta(Number(id));
       } catch {
         this.router.navigate(['/no-encontrada']);
       }
@@ -98,6 +106,37 @@ export class DetallePelicula implements OnInit {
     }
     return suma / this.resenas().length;
   }
+  calcularEstado(): string {
+    const pelicula = this.pelicula();
+    if (!pelicula) {
+      return 'cartelera';
+    }
+    return this.peliculasService.calcularEstado(pelicula);
+  }
+
+  calcularInicioPreventa(pelicula: Pelicula): Date {
+    return this.peliculasService.calcularInicioPreventa(pelicula);
+  }
+
+  async cargarMiAlerta(id: number) {
+    await this.auth.revisarSesion;
+    if (!this.auth.perfil()) {
+      return;
+    }
+    this.tieneAlerta.set(await this.alertasService.traerMiAlerta(id));
+  }
+
+  async btnCambiarAlerta(pelicula: Pelicula) {
+    if (this.tieneAlerta()) {
+      await this.alertasService.quitarAlerta(pelicula.id);
+      this.tieneAlerta.set(false);
+    } else {
+      await this.alertasService.activarAlerta(pelicula.id);
+      this.tieneAlerta.set(true);
+    }
+  }
+
+
 
   sinPoster(e: Event) {
     (e.target as HTMLImageElement).src = '/placeholder.svg';

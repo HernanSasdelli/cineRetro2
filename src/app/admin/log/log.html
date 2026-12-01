@@ -1,0 +1,23 @@
+<h2>Log de actividad</h2>
+<p class="nota">Últimos movimientos, el más nuevo arriba.</p>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<table class="tabla">
+  <thead>
+    <tr><th>Cuándo</th><th>Quién</th><th>Qué hizo</th></tr>
+  </thead>
+  <tbody>
+    @for (linea of lineas(); track linea.id) {
+      <tr>
+        <td>{{ linea.creado_en | date:'dd/MM/yyyy HH:mm' }}</td>
+        <td>{{ linea.quien }}</td>
+        <td>{{ linea.accion }} {{ linea.detalle }}</td>
+      </tr>
+    } @empty {
+      <tr><td colspan="3">Todavía no hay movimientos.</td></tr>
+    }
+  </tbody>
+</table>

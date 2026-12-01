@@ -17,4 +17,10 @@ export class Navbar {
     await this.auth.logout();
     this.router.navigate(['/cartelera']);
   }
+
+
+  esPersonal(): boolean {
+    const rol = this.auth.perfil()?.rol;
+    return rol === 'empleado' || rol === 'admin';
+  }
 }

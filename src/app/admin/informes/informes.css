@@ -1,0 +1,74 @@
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.filtros .btn {
+  margin: 0;
+}
+
+.totales {
+  display: flex;
+  gap: 16px;
+}
+
+.totales .tarjeta {
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  margin: 0;
+  padding: 16px;
+}
+
+.totales strong {
+  font-size: 1.6rem;
+}
+
+.acciones {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--tarjeta);
+}
+
+.tabla th,
+.tabla td {
+  padding: 8px;
+  border-bottom: 1px solid var(--gris);
+  text-align: left;
+}
+
+.celda-barra {
+  width: 40%;
+}
+
+.barra {
+  height: 14px;
+  min-width: 2px;
+  border-radius: 3px;
+  background: var(--bordo);
+}
+
+.barra--candy {
+  background: var(--naranja);
+}
+
+.grafico {
+  display: grid;
+  grid-template-columns: 200px 1fr 50px;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.grafico__valor {
+  text-align: right;
+}

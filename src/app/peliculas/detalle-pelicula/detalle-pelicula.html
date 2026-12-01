@@ -16,24 +16,42 @@
       </p>
       <p class="detalle__sinopsis">{{ p.sinopsis }}</p>
 
-      <h2>Funciones</h2>
-      @if (funciones().length === 0) {
-        <p class="nota">Todavía no hay funciones para esta película.</p>
+      @if (calcularEstado() === 'proximamente') {
+        <div class="proximamente">
+          <h2>Próximamente</h2>
+          <p>Se estrena el {{ p.fecha_estreno + 'T00:00' | date:'dd/MM/yyyy' }}.</p>
+          @if (p.tiene_preventa) {
+            <p>Preventa desde el {{ calcularInicioPreventa(p) | date:'dd/MM/yyyy' }} a {{ p.precio_preventa | currency:'ARS':'symbol-narrow' }}.</p>
+          }
+          @if (auth.perfil()) {
+            <button type="button" class="btn" (click)="btnCambiarAlerta(p)">{{ tieneAlerta() ? 'Quitar aviso' : 'Avisame cuando salga a la venta' }}</button>
+          } @else {
+            <p class="nota">Ingresá con tu cuenta para activar un aviso.</p>
+          }
+        </div>
       } @else {
-        <div class="opciones">
-          @for (dia of diasConFunciones(); track dia) {
-            <button type="button" class="opcion" [class.activo]="dia === diaElegido()" (click)="btnElegirDia(dia)">{{ dia + 'T00:00' | date:'dd/MM' }}</button>
-          }
-        </div>
-        <div class="horarios">
-          @for (funcion of funcionesDelDia(); track funcion.id) {
-            <button type="button" class="horario" (click)="btnElegirFuncion(funcion)">
-              <strong>{{ funcion.inicio | date:'HH:mm' }}</strong>
-              <span>{{ funcion.formato }} · {{ funcion.idioma }}</span>
-              <span>{{ funcion.salas.nombre }} · {{ funcion.precio | currency:'ARS':'symbol-narrow' }}</span>
-            </button>
-          }
-        </div>
+        @if (calcularEstado() === 'preventa') {
+          <p class="preventa">Preventa: {{ p.precio_preventa | currency:'ARS':'symbol-narrow' }} hasta el estreno ({{ p.fecha_estreno + 'T00:00' | date:'dd/MM' }}).</p>
+        }
+        <h2>Funciones</h2>
+        @if (funciones().length === 0) {
+          <p class="nota">Todavía no hay funciones para esta película.</p>
+        } @else {
+          <div class="opciones">
+            @for (dia of diasConFunciones(); track dia) {
+              <button type="button" class="opcion" [class.activo]="dia === diaElegido()" (click)="btnElegirDia(dia)">{{ dia + 'T00:00' | date:'dd/MM' }}</button>
+            }
+          </div>
+          <div class="horarios">
+            @for (funcion of funcionesDelDia(); track funcion.id) {
+              <button type="button" class="horario" (click)="btnElegirFuncion(funcion)">
+                <strong>{{ funcion.inicio | date:'HH:mm' }}</strong>
+                <span>{{ funcion.formato }} · {{ funcion.idioma }}</span>
+                <span>{{ funcion.salas.nombre }} · {{ funcion.precio | currency:'ARS':'symbol-narrow' }}</span>
+              </button>
+            }
+          </div>
+        }
       }
 
       <h2>Reseñas</h2>

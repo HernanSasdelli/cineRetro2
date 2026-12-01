@@ -1,0 +1,69 @@
+<section class="tarjeta validar">
+  <h1>Validar entrada</h1>
+
+  @if (!pedido()) {
+    <p class="nota">Escaneá el QR o escribí el código que figura debajo.</p>
+    <form (ngSubmit)="btnBuscarEntrada()">
+      <input [formControl]="codigo" placeholder="Código (ej: K7P2X)">
+      @if (codigo.touched && codigo.invalid) {
+        <small class="error">El código tiene al menos 5 caracteres</small>
+      }
+      <button type="submit" class="btn" [disabled]="codigo.invalid">Buscar</button>
+    </form>
+  }
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  @if (pedido(); as p) {
+    <div class="datos">
+      <h2>{{ p.pelicula }}</h2>
+      <p>{{ p.inicio | date:'dd/MM/yyyy HH:mm' }} · {{ p.sala }}</p>
+      <p>{{ p.formato }} · {{ p.idioma }}</p>
+      <p><strong>Butacas:</strong> {{ p.butacas.join(', ') }}</p>
+      @if (p.restriccion_edad > 0) {
+        <p class="aviso">Película +{{ p.restriccion_edad }}: debe asistir un adulto.</p>
+      }
+    </div>
+
+    @if (p.cancelada_en) {
+      <p class="sello">CANCELADA</p>
+    } @else {
+      <div class="bloque">
+        <h3>Sala</h3>
+        @if (p.usada_en) {
+          <p class="sello">YA USADA ({{ p.usada_en | date:'dd/MM HH:mm' }})</p>
+        } @else if (estadoHorario() === 'temprano') {
+          <p class="error">Todavía es temprano: se entra 15 minutos antes de la función.</p>
+        } @else if (estadoHorario() === 'terminada') {
+          <p class="error">La función ya terminó.</p>
+        } @else {
+          <button type="button" class="btn" [disabled]="procesando()" (click)="btnValidarEntrada()">Validar entrada</button>
+        }
+      </div>
+
+      @if (p.items.length > 0) {
+        <div class="bloque">
+          <h3>Candy</h3>
+          <ul>
+            @for (item of p.items; track item.nombre) {
+              <li>{{ item.cantidad }} × {{ item.nombre }}</li>
+            }
+          </ul>
+          @if (p.candy_entregado_en) {
+            <p class="sello">ENTREGADO ({{ p.candy_entregado_en | date:'dd/MM HH:mm' }})</p>
+          } @else {
+            <button type="button" class="btn" [disabled]="procesando()" (click)="btnEntregarCandy()">Entregar candy</button>
+          }
+        </div>
+      }
+    }
+
+    @if (mensaje()) {
+      <p class="exito">{{ mensaje() }}</p>
+    }
+
+    <button type="button" class="btn btn--linea" (click)="btnOtraEntrada()">Validar otra entrada</button>
+  }
+</section>

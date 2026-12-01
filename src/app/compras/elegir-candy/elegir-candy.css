@@ -1,0 +1,52 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+h3 {
+  margin: 12px 0 0;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: var(--radio);
+  background: var(--tarjeta);
+}
+
+.combo {
+  border: 2px solid var(--naranja);
+}
+
+.item img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: var(--radio);
+}
+
+.combo img {
+  width: 120px;
+}
+
+.datos {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.contador {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.contador button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}

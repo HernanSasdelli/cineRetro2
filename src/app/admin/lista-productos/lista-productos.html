@@ -1,0 +1,45 @@
+<div class="cabecera">
+  <h2>Candy</h2>
+  <a routerLink="/admin/productos/nuevo" class="btn">Nuevo producto</a>
+</div>
+
+@if (mensaje()) {
+  <p class="exito">{{ mensaje() }}</p>
+}
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<table class="tabla">
+  <thead>
+    <tr>
+      <th></th>
+      <th>Nombre</th>
+      <th>Tipo</th>
+      <th>Categoría</th>
+      <th>Precio actual</th>
+      <th>Nuevo precio</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (producto of productos(); track producto.id) {
+      <tr [class.oculta]="!producto.activo">
+        <td><img [src]="producto.imagen_url" [alt]="producto.nombre"></td>
+        <td>{{ producto.nombre }}</td>
+        <td>{{ producto.tipo === 'combo' ? 'Combo' : 'Producto' }}</td>
+        <td>{{ producto.categoria ?? '—' }}</td>
+        <td>{{ producto.precio | currency:'ARS':'symbol-narrow' }}</td>
+        <td><input #nuevoPrecio type="number" [value]="producto.precio"></td>
+        <td class="acciones">
+          <button type="button" class="btn btn--linea" (click)="btnGuardarPrecio(producto, nuevoPrecio.value)">Guardar</button>
+          <button type="button" class="btn btn--linea" (click)="btnCambiarEstadoProducto(producto)">{{ producto.activo ? 'Desactivar' : 'Activar' }}</button>
+        </td>
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="7">No hay productos.</td>
+      </tr>
+    }
+  </tbody>
+</table>

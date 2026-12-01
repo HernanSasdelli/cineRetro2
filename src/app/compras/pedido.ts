@@ -22,9 +22,32 @@ export interface Pedido {
   usada_en: string | null;
   candy_entregado_en: string | null;
   cancelada_en: string | null;
+  duracion_min: number;
 }
 
 export interface Descuento {
   nombre: string;
   porcentaje: number;
+}
+
+export interface MovimientoCuenta {
+  id: number;
+  tipo: 'credito' | 'puntos';
+  monto: number;
+  motivo: string;
+  creado_en: string;
+}
+
+export interface MiPelicula {
+  codigo: string;
+  pelicula_id: number;
+  titulo: string;
+  imagen_url: string | null;
+  inicio: string;
+  sala: string;
+  butacas: string[];
+  total: number;
+  cancelada_en: string | null;
+  estrellas: number | null;
+  comentario: string | null;
 }

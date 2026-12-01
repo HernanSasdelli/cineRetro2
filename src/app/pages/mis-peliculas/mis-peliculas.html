@@ -1,0 +1,75 @@
+<h1>Mis películas</h1>
+
+@if (mensaje()) {
+  <p class="exito">{{ mensaje() }}</p>
+}
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<div class="columnas">
+  <section class="columna">
+    <h2>Próximas <span class="cantidad">{{ filtrarProximas().length }}</span></h2>
+    @for (miPelicula of filtrarProximas(); track miPelicula.codigo) {
+      <article class="tarjeta fila">
+        <img [src]="miPelicula.imagen_url || '/placeholder.svg'" [alt]="'Póster de ' + miPelicula.titulo" (error)="sinPoster($event)">
+        <div class="datos">
+          <h3>{{ miPelicula.titulo }}</h3>
+          <p>{{ miPelicula.inicio | date:'dd/MM/yyyy HH:mm' }}</p>
+          <p>{{ miPelicula.sala }} · {{ miPelicula.butacas.join(', ') }}</p>
+          <p>{{ miPelicula.total | currency:'ARS':'symbol-narrow' }}</p>
+          <div class="acciones">
+            <a [routerLink]="['/entrada', miPelicula.codigo]" class="btn btn--linea">Ver entrada</a>
+            @if (puedeCancelar(miPelicula)) {
+              <button type="button" class="btn btn--linea" [disabled]="cancelando()" (click)="btnCancelarCompra(miPelicula)">Cancelar</button>
+            } @else {
+              <small class="nota">Faltan menos de 2 h: ya no se puede cancelar</small>
+            }
+          </div>
+        </div>
+      </article>
+    } @empty {
+      <p class="nota">No tenés funciones próximas.</p>
+    }
+  </section>
+
+  <section class="columna">
+    <h2>Vistas <span class="cantidad">{{ filtrarVistas().length }}</span></h2>
+    @for (miPelicula of filtrarVistas(); track miPelicula.codigo) {
+      <article class="tarjeta fila">
+        <img [src]="miPelicula.imagen_url || '/placeholder.svg'" [alt]="'Póster de ' + miPelicula.titulo" (error)="sinPoster($event)">
+        <div class="datos">
+          <h3>{{ miPelicula.titulo }}</h3>
+          <p>{{ miPelicula.inicio | date:'dd/MM/yyyy' }}</p>
+          <p>{{ miPelicula.sala }}</p>
+          @if (miPelicula.estrellas) {
+            <p class="mi-resena">{{ miPelicula.estrellas | estrellas }}</p>
+            @if (miPelicula.comentario) {
+              <p class="mi-comentario">"{{ miPelicula.comentario }}"</p>
+            }
+          } @else {
+            <app-form-resena [peliculaId]="miPelicula.pelicula_id" (resenaPublicada)="cargarMisPeliculas()"></app-form-resena>
+          }
+        </div>
+      </article>
+    } @empty {
+      <p class="nota">Todavía no viste ninguna película.</p>
+    }
+  </section>
+
+  <section class="columna">
+    <h2>Canceladas <span class="cantidad">{{ filtrarCanceladas().length }}</span></h2>
+    @for (miPelicula of filtrarCanceladas(); track miPelicula.codigo) {
+      <article class="tarjeta fila cancelada">
+        <img [src]="miPelicula.imagen_url || '/placeholder.svg'" [alt]="'Póster de ' + miPelicula.titulo" (error)="sinPoster($event)">
+        <div class="datos">
+          <h3>{{ miPelicula.titulo }}</h3>
+          <p>{{ miPelicula.inicio | date:'dd/MM/yyyy HH:mm' }}</p>
+          <p class="sello">CANCELADA</p>
+        </div>
+      </article>
+    } @empty {
+      <p class="nota">No cancelaste ninguna compra.</p>
+    }
+  </section>
+</div>

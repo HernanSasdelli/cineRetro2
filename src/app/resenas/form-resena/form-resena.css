@@ -1,0 +1,19 @@
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+select,
+textarea {
+  width: 100%;
+  font-size: 0.85rem;
+}
+
+.btn {
+  align-self: flex-start;
+  margin: 0;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+}

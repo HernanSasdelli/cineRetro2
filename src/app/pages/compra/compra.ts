@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, OnDestroy } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -11,18 +11,22 @@ import { Compras } from '../../compras/compras';
 import { MapaButacas } from '../../compras/mapa-butacas/mapa-butacas';
 import { UsarCredito } from '../../compras/usar-credito/usar-credito';
 import { Descuento } from '../../compras/pedido';
+import { Candy } from '../../candy/candy';
+import { ItemCandy, Producto } from '../../candy/producto';
+import { ElegirCandy } from '../../compras/elegir-candy/elegir-candy';
 
 @Component({
-  imports: [CurrencyPipe, DatePipe, ReactiveFormsModule, RouterLink, MapaButacas, UsarCredito],
+  imports: [CurrencyPipe, DatePipe, ReactiveFormsModule, RouterLink, MapaButacas, UsarCredito, ElegirCandy],
   selector: 'app-compra',
   styleUrl: './compra.css',
   templateUrl: './compra.html',
 })
-export class Compra implements OnInit {
+export class Compra implements OnInit, OnDestroy {
   private ruta = inject(ActivatedRoute);
   private router = inject(Router);
   private funcionesService = inject(Funciones);
   private comprasService = inject(Compras);
+  private candyService = inject(Candy);
   auth = inject(Auth);
 
   funcionId = Number(this.ruta.snapshot.paramMap.get('funcionId'));
@@ -34,6 +38,8 @@ export class Compra implements OnInit {
   credito = signal(0);
   usarCredito = signal(false);
   comprando = signal(false);
+  productos = signal<Producto[]>([]);
+  candyElegido = signal<ItemCandy[]>([]);
   error = signal('');
 
   correo = new FormControl('', [Validators.required, Validators.email]);
@@ -44,9 +50,25 @@ export class Compra implements OnInit {
       await this.auth.revisarSesion;
       this.funcion.set(await this.funcionesService.traerUnaFuncion(this.funcionId));
       this.ocupadas.set(await this.comprasService.traerOcupadas(this.funcionId));
+      this.productos.set(await this.candyService.traerProductosActivos());
       await this.cargarDatosDelCliente();
+      this.comprasService.escucharButacas(this.funcionId, () => this.actualizarOcupadas());
     } catch {
       this.error.set('No se pudo cargar la función.');
+    }
+  }
+
+  ngOnDestroy() {
+    this.comprasService.dejarDeEscucharButacas();
+  }
+
+  async actualizarOcupadas() {
+    this.ocupadas.set(await this.comprasService.traerOcupadas(this.funcionId));
+    for (const butaca of this.elegidas()) {
+      if (this.ocupadas().includes(butaca)) {
+        this.quitarButaca(butaca);
+        this.error.set('La butaca ' + butaca + ' la acaba de comprar otra persona.');
+      }
     }
   }
 
@@ -95,9 +117,26 @@ export class Compra implements OnInit {
     const fila = butaca.charAt(0);
     return fila === 'R' || fila === 'S' || fila === 'T';
   }
+  esPreventa(): boolean {
+    const estreno = this.funcion()?.peliculas.fecha_estreno;
+    if (!estreno) {
+      return false;
+    }
+    return new Date() < new Date(estreno + 'T00:00');
+  }
+
+  calcularPrecioComun(): number {
+    const precioPreventa = this.funcion()?.peliculas.precio_preventa;
+    if (this.esPreventa() && precioPreventa) {
+      return precioPreventa;
+    }
+    return this.funcion()?.precio ?? 0;
+  }
+
 
   precioButaca(butaca: string): number {
-    const precio = this.funcion()?.precio ?? 0;
+    //const precio = this.funcion()?.precio ?? 0;
+    const precio = this.calcularPrecioComun();
     if (this.esVip(butaca)) {
       return precio * 1.5;
     }
@@ -109,7 +148,55 @@ export class Compra implements OnInit {
     for (const butaca of this.elegidas()) {
       subtotal = subtotal + this.precioButaca(butaca);
     }
-    return subtotal;
+   // const precioComun = this.funcion()?.precio ?? 0;
+    //return subtotal - this.contarCombos() * precioComun;
+    return subtotal - this.contarCombos() * this.calcularPrecioComun();
+  }
+
+  recibirCambioCantidadCandy(aviso: { producto: Producto; cambio: number }) {
+    const nuevaLista: ItemCandy[] = [];
+    let estaba = false;
+    for (const item of this.candyElegido()) {
+      if (item.producto.id === aviso.producto.id) {
+        estaba = true;
+        const cantidad = item.cantidad + aviso.cambio;
+        if (cantidad > 0) {
+          nuevaLista.push({ producto: item.producto, cantidad: cantidad });
+        }
+      } else {
+        nuevaLista.push(item);
+      }
+    }
+    if (!estaba) {
+      nuevaLista.push({ producto: aviso.producto, cantidad: 1 });
+    }
+    this.candyElegido.set(nuevaLista);
+  }
+
+  contarCombos(): number {
+    let combos = 0;
+    for (const item of this.candyElegido()) {
+      if (item.producto.tipo === 'combo') {
+        combos = combos + item.cantidad;
+      }
+    }
+    return combos;
+  }
+
+  calcularTotalCandy(): number {
+    let total = 0;
+    for (const item of this.candyElegido()) {
+      total = total + item.producto.precio * item.cantidad;
+    }
+    return total;
+  }
+
+  armarCandyParaLaBase(): { id: number; cantidad: number }[] {
+    const items: { id: number; cantidad: number }[] = [];
+    for (const item of this.candyElegido()) {
+      items.push({ id: item.producto.id, cantidad: item.cantidad });
+    }
+    return items;
   }
 
   calcularDescuento(): number {
@@ -118,7 +205,7 @@ export class Compra implements OnInit {
   }
 
   calcularTotal(): number {
-    return this.calcularSubtotal() - this.calcularDescuento();
+    return this.calcularSubtotal() - this.calcularDescuento() + this.calcularTotalCandy();
   }
 
   calcularCreditoUsado(): number {
@@ -175,14 +262,14 @@ export class Compra implements OnInit {
   }
 
   puedeComprar(): boolean {
-    return this.elegidas().length > 0 && this.correo.valid && this.cumpleEdad() && !this.esPersonal() && !this.comprando();
+    return this.elegidas().length > 0 && this.contarCombos() <= this.elegidas().length && this.correo.valid && this.cumpleEdad() && !this.esPersonal() && !this.comprando();
   }
 
   async btnComprar() {
     this.error.set('');
     this.comprando.set(true);
     try {
-      const codigo = await this.comprasService.comprar(this.funcionId, this.elegidas(), this.correo.value!, this.usarCredito());
+      const codigo = await this.comprasService.comprar(this.funcionId, this.elegidas(), this.correo.value!, this.armarCandyParaLaBase(), this.usarCredito());
       this.router.navigate(['/entrada', codigo]);
     } catch (e: any) {
       if (e.code === '23505') {

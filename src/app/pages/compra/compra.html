@@ -9,6 +9,11 @@
 
     <aside class="tarjeta resumen">
       <h2>Tu compra</h2>
+
+      @if (esPreventa()) {
+        <p class="preventa">Precio de preventa</p>
+      }
+
       @if (elegidas().length === 0) {
         <p class="nota">Elegí tus butacas en el mapa.</p>
       } @else {
@@ -18,14 +23,28 @@
             <span>{{ precioButaca(butaca) | currency:'ARS':'symbol-narrow' }}</span>
           </p>
         }
+        @if (contarCombos() > 0) {
+          <p class="linea descuento">
+            <span>Entrada en combo × {{ contarCombos() }}</span>
+
+            <span>−{{ contarCombos() * calcularPrecioComun() | currency:'ARS':'symbol-narrow' }}</span>
+            
+          </p>
+        }
         <p class="linea subtotal">
-          <span>Subtotal</span>
+          <span>Subtotal entradas</span>
           <span>{{ calcularSubtotal() | currency:'ARS':'symbol-narrow' }}</span>
         </p>
         @if (descuento(); as d) {
           <p class="linea descuento">
             <span>{{ d.nombre }} (−{{ d.porcentaje }}%)</span>
             <span>−{{ calcularDescuento() | currency:'ARS':'symbol-narrow' }}</span>
+          </p>
+        }
+        @for (item of candyElegido(); track item.producto.id) {
+          <p class="linea">
+            <span>{{ item.cantidad }} × {{ item.producto.nombre }}</span>
+            <span>{{ item.producto.precio * item.cantidad | currency:'ARS':'symbol-narrow' }}</span>
           </p>
         }
         @if (calcularCreditoUsado() > 0) {
@@ -68,6 +87,10 @@
         }
       }
 
+      @if (contarCombos() > elegidas().length) {
+        <p class="error">Cada combo incluye una entrada: elegí una butaca por combo.</p>
+      }
+
       @if (esPersonal()) {
         <p class="error">El personal del cine no puede comprar entradas.</p>
       }
@@ -81,6 +104,13 @@
       </button>
     </aside>
   </div>
+
+  @if (productos().length > 0) {
+    <section class="candy">
+      <h2>Sumá candy</h2>
+      <app-elegir-candy [productos]="productos()" [candyElegido]="candyElegido()" [puedeAgregarCombo]="contarCombos() < elegidas().length" (cambioCantidadCandy)="recibirCambioCantidadCandy($event)"></app-elegir-candy>
+    </section>
+  }
 } @else if (error()) {
   <p class="error">{{ error() }}</p>
 } @else {
