@@ -1,0 +1,17 @@
+.propuesta {
+  max-width: none;
+  margin: 0 0 16px;
+}
+
+.propuesta h3 {
+  margin: 0;
+}
+
+.acciones {
+  display: flex;
+  gap: 8px;
+}
+
+.acciones .btn {
+  margin: 0;
+}

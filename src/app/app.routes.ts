@@ -53,6 +53,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/mis-peliculas/mis-peliculas').then(m => m.MisPeliculas),
   },
   {
+    path: 'proponer',
+    canActivate: [conSesionGuard, rolGuard],
+    data: { roles: ['cliente'] },
+    loadComponent: () => import('./pages/proponer/proponer').then(m => m.Proponer),
+  },
+  {
     path: 'perfil',
     canActivate: [conSesionGuard],
     loadComponent: () => import('./pages/perfil/perfil').then(m => m.Perfil),
@@ -80,6 +86,7 @@ export const routes: Routes = [
       {
         path: 'peliculas/nueva',
         data: { roles: ['admin'] },
+        canDeactivate: [salirFormGuard],
         loadComponent: () => import('./admin/form-pelicula/form-pelicula').then(m => m.FormPelicula),
       },
 
@@ -129,10 +136,26 @@ export const routes: Routes = [
         data: { roles: ['admin'] },
         loadComponent: () => import('./admin/log/log').then(m => m.Log),
       },
+      {
+        path: 'recompensas',
+        data: { roles: ['admin'] },
+        loadComponent: () => import('./admin/lista-recompensas/lista-recompensas').then(m => m.ListaRecompensas),
+      },
+      {
+        path: 'propuestas',
+        data: { roles: ['admin'] },
+        loadComponent: () => import('./admin/lista-propuestas/lista-propuestas').then(m => m.ListaPropuestas),
+      },
+      {
+        path: 'roles',
+        data: { roles: ['admin'] },
+        loadComponent: () => import('./admin/lista-roles/lista-roles').then(m => m.ListaRoles),
+      },
 
       {
         path: 'peliculas/:id',
         data: { roles: ['admin'] },
+        canDeactivate: [salirFormGuard],
         loadComponent: () => import('./admin/form-pelicula/form-pelicula').then(m => m.FormPelicula),
       },
     ],

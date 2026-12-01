@@ -5,13 +5,30 @@
 
 ---
 
+## 0. Lectura de los mails
+
+Lo más importante de cada mail, en el orden en que llegaron.
+
+- **01/01:** el cine quiere su propia página para vender entradas. Un edificio con varias salas, todas iguales (20 filas, 4 + 20 + 4 butacas). La compra genera un PDF con un QR. El cine quiere controlar todo: qué películas se ven, horarios, formato e idioma. Entre funciones de una sala, media hora. Registro con datos raros (sangre, ojos, vacaciones). Cupón de 20% en la primera compra; se puede comprar sin cuenta.
+- **16/01:** reseñas con estrellas y comentario, visibles antes de comprar, con promedio. Las 3 más vendidas primero. Buscador con filtro por género (una película puede tener varios).
+- **30/01:** el cupón de primera compra tiene que ser configurable, y quieren cupones para mayores de 50. Candy bar: productos en categorías, comprados con la entrada y retirados con el mismo QR. El mapa del cine todavía no está aprobado.
+- **06/02:** un usuario admin que controle todo y usuarios para que los empleados validen QR (sala y candy), con código a mano por si falla el lector. Un QR usado no sirve más. La sala se asigna sola y nunca se pisan dos funciones.
+- **12/02:** restricción de edad (+13, +18): los menores no compran y la entrada aclara que va un adulto. Se quitan las filas J y K para hacer una fila accesible (2, 10 y 2). Butacas en tiempo real.
+- **28/02:** interfaces fáciles para clientes y empleados. Nada de calendarios ni scroll para fechas y horas. Reporte de facturación por día y entradas vendidas.
+- **03/03:** puntos: 1 por peso, canjeables por entradas o candy, con costo configurable. Puntos e historial de canjes en el perfil, no transferibles. Combos de entrada + pochoclos + bebida a precio fijo, destacados en la compra.
+- **08/03:** sección "Próximamente" con alerta para avisar cuando salga a la venta. Preventa 7 días antes del estreno con precio especial, por película. "Mis películas" con pósters, fechas y la calificación propia.
+- **10/03:** cancelar hasta 2 h antes, devuelto como crédito y usable al pagar. Butacas VIP en R, S y T, más caras y bien marcadas antes de pagar. Exportar el reporte a PDF y Excel, gráficos de las más vistas por semana y mes y del candy más vendido. Log de actividad: quién hizo qué y cuándo.
+- **RPP (10/03, puntos agregados):** propuestas de películas de los clientes, una a la vez; el admin las acepta o rechaza, y al aceptar va a crear la película. Roles configurables que dan acceso a partes del admin. Lista de espera para funciones agotadas, con aviso al primero y 15 minutos para comprar. Cancelación de funciones por el cine: todo a crédito, butacas liberadas, aviso a cada comprador y opción de reubicarse; todo o nada.
+
+---
+
 ## 1. Roles
 
 | Rol | Descripción | Puede |
 |---|---|---|
 | Anónimo | Visitante sin cuenta | Ver cartelera, próximamente y reseñas; comprar entradas y productos |
 | Cliente registrado | Usuario con cuenta | Todo lo del anónimo + cupones, puntos, crédito, reseñas, alertas, "Mis películas", cancelar compras |
-| Empleado | Personal del cine | Validar QR (sala y candy bar) escaneando o ingresando el código a mano |
+| Empleado | Personal del cine | Validar QR (sala y candy bar) escaneando o ingresando el código a mano. Con un rol asignado, además, las secciones del admin que ese rol habilite |
 | Administrador | Gestión del cine | Gestionar películas, funciones, salas, butacas, productos, combos, cupones, recompensas, preventa; ver reportes y log |
 
 ---
@@ -34,7 +51,7 @@
 
 ### 2.3 Salas y butacas
 - **RF-11** Todas las salas tienen la misma distribución (ver sección 4.1).
-- **RF-12** Butacas accesibles (filas J y K) y VIP (filas R, S y T) se distinguen visualmente de las comunes.
+- **RF-12** Butacas accesibles (fila J) y VIP (filas R, S y T) se distinguen visualmente de las comunes.
 - **RF-13** Las butacas VIP tienen un precio mayor, y el usuario debe saber claramente que está comprando una butaca VIP antes de pagar.
 - **RF-14** El mapa de butacas se actualiza en tiempo real: el usuario ve las butacas ocupadas por otras compras mientras elige.
 
@@ -80,6 +97,15 @@
 - **RF-41** Gráficos: películas más vistas por semana y por mes; producto del candy bar más vendido.
 - **RF-42** Log de actividad con fecha y hora: quién creó cada función, quién modificó precios, quién validó cada QR.
 
+### 2.11 Puntos agregados (RPP)
+- **RF-43** El cliente propone una película que no está en cartelera (título, descripción y por qué). Una propuesta pendiente a la vez.
+- **RF-44** El admin ve las propuestas y las acepta o rechaza. Al aceptar va a la pantalla de crear película con los datos enviados.
+- **RF-45** El admin crea roles que dan acceso a ciertas secciones del admin (ejemplo: solo reportes) y se los asigna a un usuario.
+- **RF-46** Si una función se agota, los usuarios registrados se anotan en una lista de espera.
+- **RF-47** Si se liberan butacas, se avisa al primero de la lista, que tiene 15 minutos para comprar antes de que se avise al siguiente.
+- **RF-48** El usuario ve en su perfil en qué listas de espera está y en qué posición. El admin ve cuánta gente espera por función.
+- **RF-49** El admin puede cancelar una función completa: todo lo vendido (entradas y candy) pasa a crédito, se liberan las butacas, cada comprador recibe un aviso y se le ofrece elegir otra función de la misma película. O se hace todo o no se hace nada.
+
 ---
 
 ## 3. Requerimientos no funcionales
@@ -97,14 +123,12 @@
 ## 4. Ambigüedades detectadas y decisiones tomadas
 
 ### 4.1 Distribución de butacas
-**Problema:** el primer mail dice 20 filas con letras y bloques de 4, 20 y 4 butacas (28 por fila). Después se "quitan" las filas J y K para "una fila" accesible con 2, 10 y 2 butacas, pero más adelante se habla de "filas J y K adaptadas". Además, las VIP son R, S y T: en el abecedario español (con Ñ) la T es la letra 21, por lo que 20 filas no llegarían a la T.
+**Problema:** el primer mail dice 20 filas con letras y bloques de 4, 20 y 4 butacas (28 por fila). Después se quitan las filas J y K para dejar una fila accesible con 2, 10 y 2 butacas, pero más adelante se habla de "filas J y K adaptadas".
 
 **Decisión:**
-- Las filas se nombran **A a T sin la Ñ** (convención habitual de cines), lo que da exactamente 20 filas.
-- **J y K se mantienen como filas accesibles**, cada una con 2 + 10 + 2 = 14 butacas.
-- **R, S y T son VIP** (28 butacas cada una).
-- Total por sala: 18 filas × 28 + 2 filas × 14 = **532 butacas**.
-- El pedido de que el admin controle "la distribución de las butacas" se interpreta como poder **habilitar o deshabilitar butacas** (por ejemplo, rotas), sin cambiar la forma de la sala, que el cliente definió como fija.
+- Las filas se nombran **A a T**. La **K se quita** y la **J queda como fila accesible** con 2 + 10 + 2 = 14 butacas, como dice el mail del 12/02.
+- **R, S y T son VIP** (28 butacas cada una, 50% más caras).
+- Total por sala: 18 filas × 28 + 14 = **518 butacas**.
 
 ### 4.2 Mapa del cine
 El cliente lo menciona pero aclara que **no tiene luz verde**. **Queda fuera de alcance.**
@@ -129,10 +153,11 @@ Solo se puede verificar la edad de usuarios registrados. **Decisión:** los regi
 ### 4.8 Orden de aplicación de descuentos
 No está definido. **Decisión:**
 1. Precio base (preventa si corresponde, recargo VIP).
-2. Combos a precio fijo (no acumulables con cupón).
+2. Combos a precio fijo: cada combo incluye una entrada, que se descuenta del total de entradas (el cupón no se aplica a los combos ni al candy).
 3. Cupón porcentual sobre el resto.
-4. Canje de puntos por ítems específicos (ese ítem pasa a costo 0).
-5. Crédito en cuenta como medio de pago; el resto se paga por otro medio.
+4. Crédito en cuenta como medio de pago; el resto se paga por otro medio.
+
+El canje de puntos va por separado: se hace desde el perfil y genera un código (voucher) que se presenta en el cine.
 
 Los puntos se ganan sobre el **dinero efectivamente pagado** (no sobre crédito ni canjes), para que no se generen puntos de forma circular.
 
@@ -149,13 +174,22 @@ El QR es **uno por compra** y tiene dos estados independientes: entrada validada
 **Decisión:** se calcula por entradas vendidas en los últimos 30 días, para que refleje la cartelera actual.
 
 ### 4.13 Reseñas y "Mis películas"
-Solo usuarios registrados, una reseña por película (editable). "Mis películas" se basa en entradas **validadas** (lo que realmente vio), no solo compradas.
+Solo usuarios registrados, una reseña por película y solo de películas cuya función ya pasó. "Mis películas" separa las compras en próximas, vistas, canceladas y listas de espera.
 
-### 4.14 Alertas de "Próximamente"
-**Decisión:** notificación dentro de la aplicación cuando se abre la venta; la notificación push de la PWA queda como mejora.
+### 4.14 Alertas y avisos
+Las alertas de "Próximamente", la lista de espera y las funciones canceladas avisan con un cartel en la cartelera y una notificación del navegador (con la página abierta). El push con la aplicación cerrada necesita un servidor y queda como mejora.
 
 ### 4.15 Formato e idioma
 Se asignan a la **función**, no a la película: la misma película puede darse en 2D castellano y en 3D subtitulada.
+
+### 4.16 Lista de espera
+Los 15 minutos son de prioridad: se avisa al primero y, si no compra en ese tiempo o sale de la lista, se avisa al siguiente. La butaca no queda bloqueada.
+
+### 4.17 Cancelación de funciones por el cine
+Las funciones con ventas no se borran, se marcan como canceladas. A los compradores sin cuenta no se les puede acreditar saldo: el cine los contacta por el mail de la compra.
+
+### 4.18 Usuarios del personal
+Los empleados se registran como cualquier usuario y el admin les asigna un rol. No se crean usuarios desde el panel porque requeriría la clave de servicio de Supabase en el front.
 
 ---
 
@@ -168,16 +202,17 @@ Se asignan a la **función**, no a la película: la misma película puede darse 
 ---
 
 ## 6. Plan de construcción
-Primero el núcleo, después la periferia:
+El TP se rehízo desde cero. Del modelo anterior se tomó lo que ya funcionaba (la base de datos en Supabase y la lógica de compra) y se corrigió o se llevó a algo más simple de entender y explicar, siguiendo lo visto en clase. Se construyó en este orden:
 
 1. Registro, login, roles y rutas protegidas.
-2. Películas, géneros, cartelera y buscador.
-3. Funciones con validación de solapamiento y asignación automática de sala.
-4. Mapa de butacas en tiempo real.
-5. Compra, PDF y QR.
-6. Validación por empleados.
-7. Candy bar y combos.
-8. Cupones, puntos, crédito y cancelaciones.
-9. Preventa, próximamente y alertas.
-10. Reseñas y "Mis películas".
-11. Reportes, exportaciones, gráficos y log.
+2. Películas, géneros y cartelera.
+3. Funciones con asignación automática de sala, precios y cupones.
+4. Mapa de butacas, compra, PDF y QR.
+5. Validación por empleados.
+6. Perfil con crédito y puntos, "Mis películas", cancelaciones y reseñas.
+7. Buscador, candy y combos.
+8. Próximamente, preventa y alertas.
+9. Butacas en tiempo real.
+10. Reportes, exportaciones, gráficos y log.
+11. Canje de puntos.
+12. Puntos del RPP: cancelación de funciones, propuestas, lista de espera y roles.

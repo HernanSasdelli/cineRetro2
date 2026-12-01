@@ -19,6 +19,7 @@
       <th>Formato</th>
       <th>Idioma</th>
       <th>Precio</th>
+      <th>En espera</th>
       <th></th>
     </tr>
   </thead>
@@ -31,13 +32,14 @@
         <td>{{ f.formato }}</td>
         <td>{{ f.idioma }}</td>
         <td>{{ f.precio | currency:'ARS':'symbol-narrow' }}</td>
+        <td>{{ contarEnEspera(f.id) }}</td>
         <td>
           <button type="button" class="btn btn--linea" (click)="btnEliminarFuncion(f)">Eliminar</button>
         </td>
       </tr>
     } @empty {
       <tr>
-        <td colspan="7">No hay funciones próximas.</td>
+        <td colspan="8">No hay funciones próximas.</td>
       </tr>
     }
   </tbody>

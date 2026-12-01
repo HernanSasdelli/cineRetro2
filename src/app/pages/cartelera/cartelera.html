@@ -1,3 +1,12 @@
+@for (aviso of misAvisos(); track aviso.id) {
+  <div class="aviso">
+    <span>{{ aviso.mensaje }}</span>
+    @if (aviso.link) {
+      <a [routerLink]="aviso.link" class="btn">Ir</a>
+    }
+    <button type="button" class="aviso__cerrar" (click)="btnCerrarMiAviso(aviso)">✕</button>
+  </div>
+}
 
 @for (aviso of avisos(); track aviso.id) {
   <div class="aviso">

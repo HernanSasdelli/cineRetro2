@@ -1,0 +1,68 @@
+.proponer {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.tarjeta {
+  max-width: none;
+  margin: 0;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.propuesta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--gris);
+}
+
+.propuesta strong {
+  flex: 1;
+}
+
+.estado {
+  padding: 2px 8px;
+  border-radius: var(--radio);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.pendiente {
+  background: var(--naranja);
+  color: var(--tarjeta);
+}
+
+.aceptada {
+  background: var(--exito);
+  color: var(--tarjeta);
+}
+
+.rechazada {
+  background: var(--error);
+  color: var(--tarjeta);
+}
+
+.exito {
+  color: var(--exito);
+}
+
+@media (max-width: 800px) {
+  .proponer {
+    grid-template-columns: 1fr;
+  }
+}

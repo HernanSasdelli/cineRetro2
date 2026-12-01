@@ -6,6 +6,8 @@ import { MiPelicula } from '../../compras/pedido';
 
 import { FormResena } from '../../resenas/form-resena/form-resena';
 import { EstrellasPipe } from '../../pipes/estrellas-pipe';
+import { ListaEspera } from '../../lista-espera/lista-espera';
+import { MiEspera } from '../../lista-espera/espera';
 
 @Component({
   imports: [CurrencyPipe, DatePipe, RouterLink, FormResena,EstrellasPipe],
@@ -15,11 +17,13 @@ import { EstrellasPipe } from '../../pipes/estrellas-pipe';
 })
 export class MisPeliculas implements OnInit {
   private comprasService = inject(Compras);
+  private listaEsperaService = inject(ListaEspera);
 
   misPeliculas = signal<MiPelicula[]>([]);
   mensaje = signal('');
   error = signal('');
   cancelando = signal(false);
+  misEsperas = signal<MiEspera[]>([]);
 
   async ngOnInit() {
     await this.cargarMisPeliculas();
@@ -28,6 +32,7 @@ export class MisPeliculas implements OnInit {
   async cargarMisPeliculas() {
     try {
       this.misPeliculas.set(await this.comprasService.traerMisPeliculas());
+      this.misEsperas.set(await this.listaEsperaService.traerMisEsperas());
     } catch {
       this.error.set('No se pudieron cargar tus películas.');
     }
@@ -85,6 +90,23 @@ export class MisPeliculas implements OnInit {
       this.cancelando.set(false);
     }
   }
+
+   async btnSalirDeLaEspera(espera: MiEspera) {
+    if (!confirm('¿Salir de la lista de espera de ' + espera.titulo + '?')) {
+      return;
+    }
+    this.mensaje.set('');
+    this.error.set('');
+    try {
+      await this.listaEsperaService.salirDeLaLista(espera.funcion_id);
+      await this.cargarMisPeliculas();
+      this.mensaje.set('Saliste de la lista de espera.');
+    } catch {
+      this.error.set('No se pudo salir de la lista de espera.');
+    }
+  }
+
+  
 
   sinPoster(e: Event) {
     (e.target as HTMLImageElement).src = '/placeholder.svg';

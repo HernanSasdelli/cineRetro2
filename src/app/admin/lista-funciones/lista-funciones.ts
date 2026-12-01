@@ -5,6 +5,7 @@ import { inject, OnInit, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Funciones } from '../../funciones/funciones';
 import { FuncionConDatos } from '../../funciones/funcion';
+import { ListaEspera } from '../../lista-espera/lista-espera';
 
 
 @Component({
@@ -15,10 +16,12 @@ import { FuncionConDatos } from '../../funciones/funcion';
 })
 export class ListaFunciones implements OnInit {
   private funcionesService = inject(Funciones);
+  private listaEsperaService = inject(ListaEspera);
 
   funciones = signal<FuncionConDatos[]>([]);
   error = signal('');
   mensaje = signal('');
+  esperasPorFuncion = signal<number[]>([]);
 
   async ngOnInit() {
     await this.cargarFunciones();
@@ -27,9 +30,20 @@ export class ListaFunciones implements OnInit {
   async cargarFunciones() {
     try {
       this.funciones.set(await this.funcionesService.traerProximasFunciones());
+      this.esperasPorFuncion.set(await this.listaEsperaService.traerEsperasPorFuncion());
     } catch {
       this.error.set('No se pudieron cargar las funciones.');
     }
+  }
+
+  contarEnEspera(funcionId: number): number {
+    let cantidad = 0;
+    for (const id of this.esperasPorFuncion()) {
+      if (id === funcionId) {
+        cantidad = cantidad + 1;
+      }
+    }
+    return cantidad;
   }
 
   async btnEliminarFuncion(f: FuncionConDatos) {

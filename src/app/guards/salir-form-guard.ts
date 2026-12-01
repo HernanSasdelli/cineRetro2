@@ -1,7 +1,12 @@
 import { CanDeactivateFn } from '@angular/router';
-import { Registro } from '../pages/registro/registro';
+import { FormGroup } from '@angular/forms';
 
-export const salirFormGuard: CanDeactivateFn<Registro> = (component) => {//cargo mas 
+export interface FormularioConGuardado {
+  form: FormGroup;
+  guardado: boolean;
+}
+
+export const salirFormGuard: CanDeactivateFn<FormularioConGuardado> = (component) => {//cargo mas 
   if (component.form.dirty && !component.guardado) {
     return confirm('Tenés datos sin guardar. ¿Seguro que querés salir?');
   }

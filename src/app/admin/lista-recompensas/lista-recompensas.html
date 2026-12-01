@@ -1,0 +1,45 @@
+<h2>Recompensas por puntos</h2>
+<p class="nota">Cada peso pagado suma 1 punto. Acá se configura cuántos puntos cuesta cada recompensa.</p>
+
+<div class="nueva">
+  <input #nombreNuevo placeholder="Ej: Entrada 2D gratis">
+  <input #puntosNuevos type="number" placeholder="Puntos">
+  <button type="button" class="btn" (click)="btnCrearRecompensa(nombreNuevo.value, puntosNuevos.value)">Agregar</button>
+</div>
+
+@if (mensaje()) {
+  <p class="exito">{{ mensaje() }}</p>
+}
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<table class="tabla">
+  <thead>
+    <tr>
+      <th>Recompensa</th>
+      <th>Puntos</th>
+      <th>Nuevos puntos</th>
+      <th>Estado</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (recompensa of recompensas(); track recompensa.id) {
+      <tr [class.oculta]="!recompensa.activa">
+        <td>{{ recompensa.nombre }}</td>
+        <td>{{ recompensa.puntos }}</td>
+        <td><input #nuevosPuntos type="number" [value]="recompensa.puntos"></td>
+        <td>{{ recompensa.activa ? 'Activa' : 'Inactiva' }}</td>
+        <td class="acciones">
+          <button type="button" class="btn btn--linea" (click)="btnGuardarPuntos(recompensa, nuevosPuntos.value)">Guardar</button>
+          <button type="button" class="btn btn--linea" (click)="btnCambiarEstadoRecompensa(recompensa)">{{ recompensa.activa ? 'Desactivar' : 'Activar' }}</button>
+        </td>
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="5">No hay recompensas.</td>
+      </tr>
+    }
+  </tbody>
+</table>

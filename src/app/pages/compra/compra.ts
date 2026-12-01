@@ -14,6 +14,7 @@ import { Descuento } from '../../compras/pedido';
 import { Candy } from '../../candy/candy';
 import { ItemCandy, Producto } from '../../candy/producto';
 import { ElegirCandy } from '../../compras/elegir-candy/elegir-candy';
+import { ListaEspera } from '../../lista-espera/lista-espera';
 
 @Component({
   imports: [CurrencyPipe, DatePipe, ReactiveFormsModule, RouterLink, MapaButacas, UsarCredito, ElegirCandy],
@@ -27,6 +28,7 @@ export class Compra implements OnInit, OnDestroy {
   private funcionesService = inject(Funciones);
   private comprasService = inject(Compras);
   private candyService = inject(Candy);
+  private listaEsperaService = inject(ListaEspera);
   auth = inject(Auth);
 
   funcionId = Number(this.ruta.snapshot.paramMap.get('funcionId'));
@@ -41,6 +43,8 @@ export class Compra implements OnInit, OnDestroy {
   productos = signal<Producto[]>([]);
   candyElegido = signal<ItemCandy[]>([]);
   error = signal('');
+  anotadoEnEspera = signal(false);
+  capacidadSala = 518;
 
   correo = new FormControl('', [Validators.required, Validators.email]);
   confirmaEdad = new FormControl(false);
@@ -53,6 +57,7 @@ export class Compra implements OnInit, OnDestroy {
       this.productos.set(await this.candyService.traerProductosActivos());
       await this.cargarDatosDelCliente();
       this.comprasService.escucharButacas(this.funcionId, () => this.actualizarOcupadas());
+      await this.cargarMiEspera();
     } catch {
       this.error.set('No se pudo cargar la función.');
     }
@@ -87,6 +92,37 @@ export class Compra implements OnInit, OnDestroy {
     }
   }
 
+
+  estaAgotada(): boolean {
+    return this.ocupadas().length >= this.capacidadSala;
+  }
+
+  async cargarMiEspera() {
+    if (!this.auth.perfil() || this.esPersonal()) {
+      return;
+    }
+    this.anotadoEnEspera.set(await this.listaEsperaService.estoyAnotado(this.funcionId));
+  }
+
+  async btnAnotarme() {
+    this.error.set('');
+    try {
+      await this.listaEsperaService.anotarme(this.funcionId);
+      this.anotadoEnEspera.set(true);
+    } catch {
+      this.error.set('No se pudo anotarte en la lista de espera.');
+    }
+  }
+
+  async btnSalirDeLaLista() {
+    this.error.set('');
+    try {
+      await this.listaEsperaService.salirDeLaLista(this.funcionId);
+      this.anotadoEnEspera.set(false);
+    } catch {
+      this.error.set('No se pudo salir de la lista de espera.');
+    }
+  }
 
   async cargarDatosDelCliente() {
     const perfil = this.auth.perfil();

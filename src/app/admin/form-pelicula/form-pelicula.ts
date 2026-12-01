@@ -3,6 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Peliculas } from '../../peliculas/peliculas';
 import { DatosPelicula, Genero } from '../../peliculas/pelicula';
+import { Propuestas } from '../../propuestas/propuestas';
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink],
@@ -14,13 +15,16 @@ export class FormPelicula implements OnInit {
   private ruta = inject(ActivatedRoute);
   private router = inject(Router);
   private peliculasService = inject(Peliculas);
+  private propuestasService = inject(Propuestas);
 
   id = this.ruta.snapshot.paramMap.get('id');
+  propuestaId = this.ruta.snapshot.queryParamMap.get('propuesta');
 
   generos = signal<Genero[]>([]);
   generosElegidos = signal<number[]>([]);
   guardando = signal(false);
   error = signal('');
+  guardado = false;
 
   form = new FormGroup({
     titulo: new FormControl('', [Validators.required, Validators.maxLength(120)]),
@@ -32,6 +36,14 @@ export class FormPelicula implements OnInit {
     tiene_preventa: new FormControl(false),
     precio_preventa: new FormControl<number | null>(null),
   });
+
+  cargarDatosDePropuesta() {
+    const titulo = this.ruta.snapshot.queryParamMap.get('titulo');
+    const sinopsis = this.ruta.snapshot.queryParamMap.get('sinopsis');
+    if (titulo) {
+      this.form.patchValue({ titulo: titulo, sinopsis: sinopsis ?? '' });
+    }
+  }
 
   async ngOnInit() {
     try {
@@ -54,6 +66,8 @@ export class FormPelicula implements OnInit {
           ids.push(g.id);
         }
         this.generosElegidos.set(ids);
+      } else {
+        this.cargarDatosDePropuesta();
       }
     } catch {
       this.error.set('No se pudo cargar la película.');
@@ -94,12 +108,22 @@ export class FormPelicula implements OnInit {
         await this.peliculasService.editarPelicula(Number(this.id), datos, this.generosElegidos());
       } else {
         await this.peliculasService.crearPelicula(datos, this.generosElegidos());
+        await this.aceptarPropuesta();
       }
+      this.guardado = true;
       this.router.navigate(['/admin/peliculas']);
     } catch {
       this.error.set('No se pudo guardar la película.');
     } finally {
       this.guardando.set(false);
     }
+  }
+
+  async aceptarPropuesta() {
+    if (!this.propuestaId) {
+      return;
+    }
+    await this.propuestasService.cambiarEstadoPropuesta(Number(this.propuestaId), 'aceptada');
+    alert('Película creada y propuesta aceptada.');
   }
 }

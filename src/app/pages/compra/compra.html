@@ -9,6 +9,21 @@
 
     <aside class="tarjeta resumen">
       <h2>Tu compra</h2>
+      @if (estaAgotada()) {
+        <div class="espera">
+          <strong>Función agotada</strong>
+          @if (!auth.perfil()) {
+            <p class="nota">Ingresá con tu cuenta para anotarte en la lista de espera.</p>
+          } @else if (!esPersonal()) {
+            @if (anotadoEnEspera()) {
+              <p>Estás en la lista de espera. Si se libera una butaca te avisamos y tenés 15 minutos para comprarla.</p>
+              <button type="button" class="btn btn--linea" (click)="btnSalirDeLaLista()">Salir de la lista</button>
+            } @else {
+              <button type="button" class="btn" (click)="btnAnotarme()">Anotarme en la lista de espera</button>
+            }
+          }
+        </div>
+      }
 
       @if (esPreventa()) {
         <p class="preventa">Precio de preventa</p>
@@ -105,7 +120,7 @@
     </aside>
   </div>
 
-  @if (productos().length > 0) {
+    @if (productos().length > 0 && elegidas().length > 0) {
     <section class="candy">
       <h2>Sumá candy</h2>
       <app-elegir-candy [productos]="productos()" [candyElegido]="candyElegido()" [puedeAgregarCombo]="contarCombos() < elegidas().length" (cambioCantidadCandy)="recibirCambioCantidadCandy($event)"></app-elegir-candy>

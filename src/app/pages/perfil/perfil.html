@@ -12,8 +12,10 @@
         <dd>{{ auth.perfil()?.color_ojos }}</dd>
         <dt>Vacaciones</dt>
         <dd>{{ auth.perfil()?.dias_vacaciones }} días por año</dd>
-        <dt>Rol</dt>
-        <dd>{{ auth.perfil()?.rol }}</dd>
+        @if (!esCliente()) {
+          <dt>Rol</dt>
+          <dd>{{ auth.perfil()?.rol }}</dd>
+        }
       </dl>
 
       @if (esCliente()) {
@@ -33,6 +35,48 @@
             <strong>{{ calcularSaldo('puntos') }}</strong>
           </div>
         </div>
+
+        <section class="tarjeta">
+          <h2>Canjear puntos</h2>
+          @if (mensajeCanje()) {
+            <p class="exito">{{ mensajeCanje() }}</p>
+          }
+          @for (recompensa of recompensas(); track recompensa.id) {
+            <div class="recompensa">
+              <span>{{ recompensa.nombre }}</span>
+              <strong>{{ recompensa.puntos }} pts</strong>
+              <button type="button" class="btn btn--linea" [disabled]="calcularSaldo('puntos') < recompensa.puntos" (click)="btnCanjear(recompensa)">Canjear</button>
+            </div>
+          } @empty {
+            <p class="nota">Todavía no hay recompensas.</p>
+          }
+
+          <h3>Mis canjes</h3>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Recompensa</th>
+                <th>Código</th>
+                <th class="derecha">Puntos</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (canje of misCanjes(); track canje.id) {
+                <tr>
+                  <td>{{ canje.creado_en | date:'dd/MM/yyyy HH:mm' }}</td>
+                  <td>{{ canje.nombre }}</td>
+                  <td><strong>{{ canje.codigo }}</strong></td>
+                  <td class="derecha resta">-{{ canje.puntos }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="4">Todavía no canjeaste nada.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
 
         <section class="tarjeta">
           <h2>Movimientos</h2>

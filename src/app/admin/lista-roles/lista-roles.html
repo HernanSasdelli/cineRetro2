@@ -1,0 +1,70 @@
+<h2>Roles del personal</h2>
+<p class="nota">Un rol habilita algunas secciones del admin. Después se lo asignás a un empleado.</p>
+
+@if (mensaje()) {
+  <p class="exito">{{ mensaje() }}</p>
+}
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<div class="columnas">
+  <section class="tarjeta">
+    <h3>Nuevo rol</h3>
+    <input #nombreRol placeholder="Ej: Solo informes">
+    <div class="secciones">
+      @for (seccion of secciones; track seccion.ruta) {
+        <label class="check">
+          <input type="checkbox" [checked]="seccionesElegidas().includes(seccion.ruta)" (change)="btnElegirSeccion(seccion.ruta)">
+          {{ seccion.nombre }}
+        </label>
+      }
+    </div>
+    <button type="button" class="btn" (click)="btnCrearRol(nombreRol.value)">Crear rol</button>
+
+    <h3>Roles creados</h3>
+    @for (rol of roles(); track rol.id) {
+      <div class="rol">
+        <strong>{{ rol.nombre }}</strong>
+        <span>
+          @for (ruta of rol.secciones; track ruta; let ultima = $last) {
+            {{ nombreDeSeccion(ruta) }}@if (!ultima) {, }
+          }
+        </span>
+      </div>
+    } @empty {
+      <p class="nota">Todavía no hay roles.</p>
+    }
+  </section>
+
+  <section class="tarjeta">
+    <h3>Empleados</h3>
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Empleado</th>
+          <th>Rol</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (empleado of empleados(); track empleado.id) {
+          <tr>
+            <td>{{ empleado.nombre }} {{ empleado.apellido }}<br><small>{{ empleado.email }}</small></td>
+            <td>
+              <select #rolElegido (change)="btnAsignarRol(empleado, rolElegido.value)">
+                <option value="" [selected]="!empleado.rol_admin_id">Sin rol (solo validar)</option>
+                @for (rol of roles(); track rol.id) {
+                  <option [value]="rol.id" [selected]="empleado.rol_admin_id === rol.id">{{ rol.nombre }}</option>
+                }
+              </select>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="2">No hay empleados.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+</div>

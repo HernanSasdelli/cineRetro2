@@ -4,8 +4,14 @@
     <a routerLink="/cartelera" routerLinkActive="activo">Cartelera</a>
     @if (auth.perfil()) {
       <a *appSoloAdmin routerLink="/admin" routerLinkActive="activo">Admin</a>
+      @if (tieneRolAdmin()) {
+        <a routerLink="/admin" routerLinkActive="activo">Admin</a>
+      }
       @if (esPersonal()) {
         <a routerLink="/validar" routerLinkActive="activo">Validar</a>
+      }
+      @if (!esPersonal()) {
+        <a routerLink="/proponer" routerLinkActive="activo">Proponer</a>
       }
       <a routerLink="/perfil" routerLinkActive="activo" class="navbar__usuario">{{ auth.perfil()?.nombre }}</a>
       <a (click)="salir()">Salir</a>

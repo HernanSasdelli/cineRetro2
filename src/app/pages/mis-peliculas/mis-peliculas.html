@@ -72,4 +72,27 @@
       <p class="nota">No cancelaste ninguna compra.</p>
     }
   </section>
+
+  <section class="columna">
+    <h2>En espera <span class="cantidad">{{ misEsperas().length }}</span></h2>
+    @for (espera of misEsperas(); track espera.funcion_id) {
+      <article class="tarjeta">
+        <h3>{{ espera.titulo }}</h3>
+        <p>{{ espera.inicio | date:'dd/MM/yyyy HH:mm' }}</p>
+        @if (espera.estado === 'avisado') {
+          <p class="exito">¡Se liberó una butaca! Tenés 15 minutos.</p>
+        } @else {
+          <p>Posición <strong>#{{ espera.posicion }}</strong> en la lista</p>
+        }
+        <div class="acciones">
+          @if (espera.estado === 'avisado') {
+            <a [routerLink]="['/compra', espera.funcion_id]" class="btn">Comprar</a>
+          }
+          <button type="button" class="btn btn--linea" (click)="btnSalirDeLaEspera(espera)">Salir de la lista</button>
+        </div>
+      </article>
+    } @empty {
+      <p class="nota">No estás en ninguna lista de espera.</p>
+    }
+  </section>
 </div>

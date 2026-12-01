@@ -9,6 +9,9 @@ import { FiltrarPeliculasPipe } from '../../pipes/filtrar-peliculas-pipe';
 import { Auth } from '../../compartidos/auth';
 import { Alertas } from '../../alertas/alertas';
 import { Notificaciones } from '../../compartidos/notificaciones';
+import { Avisos } from '../../alertas/avisos';
+import { Aviso } from '../../alertas/aviso';
+import { ListaEspera } from '../../lista-espera/lista-espera';
 
 @Component({
   imports: [TarjetaPelicula, Destacada, FormsModule, FiltrarPeliculasPipe, RouterLink],
@@ -22,6 +25,8 @@ export class Cartelera implements OnInit {
   private auth = inject(Auth);
   private alertasService = inject(Alertas);
   private notificacionesService = inject(Notificaciones);
+  private avisosService = inject(Avisos);
+  private listaEsperaService = inject(ListaEspera);
 
   peliculas = signal<Pelicula[]>([]);
   masVendidas = signal<Pelicula[]>([]);
@@ -31,6 +36,7 @@ export class Cartelera implements OnInit {
   textoBuscado = signal('');
   generoElegido = signal<number | null>(null);
   avisos = signal<Pelicula[]>([]);
+  misAvisos = signal<Aviso[]>([]);
 
   async ngOnInit() {
     try {
@@ -123,16 +129,36 @@ export class Cartelera implements OnInit {
       }
     }
     this.avisos.set(avisos);
+    await this.cargarMisAvisos();
     await this.mostrarNotificaciones();
   }
 
+  async cargarMisAvisos() {
+    await this.listaEsperaService.revisarEsperas();
+    this.misAvisos.set(await this.avisosService.traerMisAvisos());
+  }
+
+  async btnCerrarMiAviso(aviso: Aviso) {
+    await this.avisosService.marcarAvisoLeido(aviso.id);
+    const quedan: Aviso[] = [];
+    for (const a of this.misAvisos()) {
+      if (a.id !== aviso.id) {
+        quedan.push(a);
+      }
+    }
+    this.misAvisos.set(quedan);
+  }
+
   async mostrarNotificaciones() {
-    if (this.avisos().length === 0) {
+    if (this.avisos().length === 0 && this.misAvisos().length === 0) {
       return;
     }
     await this.notificacionesService.pedirPermiso();
     for (const p of this.avisos()) {
       this.notificacionesService.mostrarNotificacion('¡Ya salió a la venta!', p.titulo);
+    }
+    for (const aviso of this.misAvisos()) {
+      this.notificacionesService.mostrarNotificacion('Cine Retro', aviso.mensaje);
     }
   }
 

@@ -1,0 +1,20 @@
+<h2>Propuestas de los clientes</h2>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@for (propuesta of propuestas(); track propuesta.id) {
+  <article class="tarjeta propuesta">
+    <h3>{{ propuesta.titulo }}</h3>
+    <small class="nota">{{ propuesta.creado_en | date:'dd/MM/yyyy HH:mm' }}</small>
+    <p>{{ propuesta.descripcion }}</p>
+    <p><strong>Por qué:</strong> {{ propuesta.motivo }}</p>
+    <div class="acciones">
+      <button type="button" class="btn" (click)="btnAceptarPropuesta(propuesta)">Aceptar y crear película</button>
+      <button type="button" class="btn btn--linea" (click)="btnRechazarPropuesta(propuesta)">Rechazar</button>
+    </div>
+  </article>
+} @empty {
+  <p class="nota">No hay propuestas pendientes.</p>
+}

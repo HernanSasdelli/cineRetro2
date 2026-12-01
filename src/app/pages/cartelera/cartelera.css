@@ -1,6 +1,7 @@
 .grilla {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(220px, 260px));
+  justify-content: center;
   gap: 16px;
 }
 
@@ -30,12 +31,13 @@
 
 .buscador {
   display: flex;
+  justify-content: center;
   gap: 12px;
   margin-bottom: 24px;
 }
 
 .buscador input {
-  flex: 1;
+  flex: 0 1 360px;
 }
 
 .buscador select {
@@ -72,4 +74,8 @@
   background: none;
   font-size: 1.2rem;
   cursor: pointer;
+}
+h1,
+.seccion {
+  text-align: center;
 }

@@ -7,6 +7,7 @@ export interface DatosUsuario {
   color_ojos: string | null;
   dias_vacaciones: number | null;
   rol: 'cliente' | 'empleado' | 'admin';
+  rol_admin_id: number | null;
 }
 
 export interface DatosRegistro {

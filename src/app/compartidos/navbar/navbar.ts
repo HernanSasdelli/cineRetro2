@@ -14,10 +14,18 @@ export class Navbar {
   private router = inject(Router);
 
   async salir() {
+    if (!confirm('¿Seguro que querés salir?')) {
+      return;
+    }
     await this.auth.logout();
     this.router.navigate(['/cartelera']);
   }
 
+
+  tieneRolAdmin(): boolean {
+    const perfil = this.auth.perfil();
+    return perfil?.rol === 'empleado' && !!perfil.rol_admin_id;
+  }
 
   esPersonal(): boolean {
     const rol = this.auth.perfil()?.rol;
