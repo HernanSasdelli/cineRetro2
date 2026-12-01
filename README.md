@@ -107,7 +107,5 @@ Detalle de los requerimientos y las decisiones: [REQUERIMIENTOS.md](REQUERIMIENT
 ## Mejoras pendientes
 
 - **Lista de espera:** los 15 minutos son de prioridad de aviso; la butaca no queda bloqueada para el avisado.
-- **Funciones canceladas:** siguen ocupando su horario en la sala.
 - **Compradores sin cuenta:** si el cine cancela la función no se les puede dar crédito; habría que contactarlos por mail.
 - **Manejo de errores repetido:** el `try / catch` con la señal de error está copiado en casi todas las pantallas. Se podría resolver en un solo lugar.
-- **Paginación en las tablas del panel:** las tablas traen todo; con muchos datos conviene traer de a páginas.
