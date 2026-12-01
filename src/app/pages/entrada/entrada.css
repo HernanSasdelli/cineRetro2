@@ -1,0 +1,60 @@
+.entrada {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 24px;
+  background: var(--tarjeta);
+  border: 2px dashed var(--oscuro);
+  border-radius: var(--radio);
+  text-align: center;
+}
+
+.entrada p {
+  margin: 6px 0;
+}
+
+.entrada__cine {
+  color: var(--naranja);
+  font-family: var(--fuente-titulo);
+  letter-spacing: 2px;
+}
+
+.entrada__items {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.entrada__aviso {
+  padding: 8px;
+  border: 2px solid var(--error);
+  border-radius: var(--radio);
+  color: var(--error);
+}
+
+.entrada__qr {
+  display: block;
+  width: 220px;
+  height: 220px;
+  margin: 12px auto;
+}
+
+.entrada__codigo {
+  font-size: 1.3rem;
+  letter-spacing: 3px;
+}
+
+.entrada__sello {
+  display: inline-block;
+  padding: 4px 16px;
+  border: 3px solid var(--error);
+  color: var(--error);
+  font-family: var(--fuente-titulo);
+  transform: rotate(-6deg);
+}
+
+.acciones {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}

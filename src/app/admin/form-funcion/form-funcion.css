@@ -1,0 +1,42 @@
+.tarjeta {
+  max-width: 600px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.opcion {
+  padding: 6px 12px;
+  border: 2px solid var(--bordo);
+  border-radius: var(--radio);
+  background: transparent;
+  color: var(--bordo);
+  font-family: var(--fuente-texto);
+  cursor: pointer;
+}
+
+.opcion.activo {
+  background: var(--bordo);
+  color: var(--tarjeta);
+}
+
+.botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

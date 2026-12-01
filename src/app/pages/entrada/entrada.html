@@ -1,0 +1,59 @@
+@if (pedido(); as p) {
+  <section class="entrada">
+    <p class="entrada__cine">CINE RETRO · ENTRADA</p>
+    <h1>{{ p.pelicula }}</h1>
+    <p>{{ p.inicio | date:'dd/MM/yyyy HH:mm' }} · {{ p.sala }}</p>
+    <p>{{ p.formato }} · {{ p.idioma }}</p>
+
+    @if (!p.cancelada_en) {
+      <p><strong>Butacas:</strong> {{ p.butacas.join(', ') }}</p>
+    }
+
+    @if (p.items.length > 0) {
+      <p><strong>Candy:</strong></p>
+      <ul class="entrada__items">
+        @for (item of p.items; track item.nombre) {
+          <li>{{ item.cantidad }} × {{ item.nombre }}</li>
+        }
+      </ul>
+    }
+
+    @if (p.restriccion_edad > 0) {
+      <p class="entrada__aviso">
+        <strong>Película para mayores de {{ p.restriccion_edad }} años.</strong>
+        Debe asistir un adulto. Se puede pedir documento en el ingreso.
+      </p>
+    }
+
+    <p><strong>Total:</strong> {{ p.total | currency:'ARS':'symbol-narrow' }}</p>
+    @if (p.descuento > 0) {
+      <p>Descuento aplicado: {{ p.descuento }}%</p>
+    }
+    @if (p.credito_usado > 0) {
+      <p>Pagado con crédito: {{ p.credito_usado | currency:'ARS':'symbol-narrow' }}</p>
+    }
+
+    @if (p.cancelada_en) {
+      <p class="entrada__sello">CANCELADA</p>
+      <p class="nota">Esta compra se canceló y su valor se acreditó en tu cuenta.</p>
+    } @else {
+      @if (p.usada_en) {
+        <p class="entrada__sello">USADA</p>
+      }
+      <img class="entrada__qr" [src]="qr()" alt="Código QR de la entrada">
+      <p class="entrada__codigo">Código: <strong>{{ p.codigo_corto }}</strong></p>
+      <p class="nota">Mostrá este código en la entrada de la sala y en el candy.</p>
+    }
+  </section>
+
+  <div class="acciones no-imprimir">
+    @if (!p.cancelada_en) {
+      <button type="button" class="btn" (click)="btnImprimir()">Descargar PDF</button>
+    }
+    <a routerLink="/cartelera" class="btn btn--linea">Volver a la cartelera</a>
+  </div>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else {
+  <p class="nota">Cargando...</p>
+}

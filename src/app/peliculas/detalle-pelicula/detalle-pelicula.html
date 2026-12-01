@@ -7,7 +7,7 @@
     <div class="detalle__info">
       <h1>{{ p.titulo }}</h1>
       <p class="detalle__datos">
-        {{ p.duracion_min }} min
+        {{ p.duracion_min | duracion }}
         @if (p.restriccion_edad > 0) {
           <span class="edad">+{{ p.restriccion_edad }}</span>
         } @else {
@@ -15,6 +15,41 @@
         }
       </p>
       <p class="detalle__sinopsis">{{ p.sinopsis }}</p>
+
+      <h2>Funciones</h2>
+      @if (funciones().length === 0) {
+        <p class="nota">Todavía no hay funciones para esta película.</p>
+      } @else {
+        <div class="opciones">
+          @for (dia of diasConFunciones(); track dia) {
+            <button type="button" class="opcion" [class.activo]="dia === diaElegido()" (click)="btnElegirDia(dia)">{{ dia + 'T00:00' | date:'dd/MM' }}</button>
+          }
+        </div>
+        <div class="horarios">
+          @for (funcion of funcionesDelDia(); track funcion.id) {
+            <button type="button" class="horario" (click)="btnElegirFuncion(funcion)">
+              <strong>{{ funcion.inicio | date:'HH:mm' }}</strong>
+              <span>{{ funcion.formato }} · {{ funcion.idioma }}</span>
+              <span>{{ funcion.salas.nombre }} · {{ funcion.precio | currency:'ARS':'symbol-narrow' }}</span>
+            </button>
+          }
+        </div>
+      }
+
+      <h2>Reseñas</h2>
+      @if (resenas().length === 0) {
+        <p class="nota">Todavía no hay reseñas.</p>
+      } @else {
+        <p class="promedio">{{ calcularPromedio() | estrellas }} {{ calcularPromedio().toFixed(1) }} ({{ resenas().length }})</p>
+        @for (resena of resenas(); track resena.creada_en) {
+          <div class="resena">
+            <strong>{{ resena.nombre }}</strong> <span>{{ resena.estrellas | estrellas }}</span>
+            @if (resena.comentario) {
+              <p>{{ resena.comentario }}</p>
+            }
+          </div>
+        }
+      }
     </div>
   </article>
 } @else {

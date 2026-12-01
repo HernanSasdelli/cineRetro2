@@ -1,0 +1,96 @@
+<section class="tarjeta">
+  <h2>Nuevas funciones</h2>
+
+  @if (terminado()) {
+    <h3>Creadas</h3>
+    @for (creada of creadas(); track creada.fecha) {
+      <p>{{ creada.fecha | date:'dd/MM' }} a las {{ creada.fecha | date:'HH:mm' }}, en {{ creada.sala }}</p>
+    } @empty {
+      <p class="nota">No se creó ninguna.</p>
+    }
+    @if (sinSala().length > 0) {
+      <h3>No se crearon</h3>
+      @for (fecha of sinSala(); track fecha) {
+        <p class="error">No hay sala libre el {{ fecha | date:'dd/MM' }} a las {{ fecha | date:'HH:mm' }}</p>
+      }
+    }
+    <a routerLink="/admin/funciones" class="btn">Volver a funciones</a>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="btnCrearFunciones()">
+      <label>
+        Película
+        <select formControlName="pelicula_id">
+          <option [ngValue]="null">Elegí una película</option>
+          @for (pelicula of peliculas(); track pelicula.id) {
+            <option [ngValue]="pelicula.id">{{ pelicula.titulo }} ({{ pelicula.duracion_min }} min)</option>
+          }
+        </select>
+      </label>
+
+      <span>Desde</span>
+      <div class="opciones">
+        @for (proximo of proximosDias; track proximo.fecha) {
+          <button type="button" class="opcion" [class.activo]="form.controls.desde.value === proximo.fecha" (click)="btnElegirDesde(proximo.fecha)">{{ proximo.etiqueta }}</button>
+        }
+      </div>
+
+      <span>Días de la semana</span>
+      <div class="opciones">
+        @for (dia of ordenDias; track dia) {
+          <button type="button" class="opcion" [class.activo]="dias().includes(dia)" (click)="btnElegirDia(dia)">{{ nombresDias[dia] }}</button>
+        }
+      </div>
+
+      <label>
+        Durante
+        <select formControlName="semanas">
+          <option [ngValue]="1">1 semana</option>
+          <option [ngValue]="2">2 semanas</option>
+          <option [ngValue]="3">3 semanas</option>
+          <option [ngValue]="4">4 semanas</option>
+        </select>
+      </label>
+
+      <span>Horario</span>
+      <div class="opciones">
+        @for (hora of horarios; track hora) {
+          <button type="button" class="opcion" [class.activo]="form.controls.hora.value === hora" (click)="btnElegirHora(hora)">{{ hora }}</button>
+        }
+      </div>
+
+      <span>Formato</span>
+      <div class="opciones">
+        @for (formato of formatos; track formato) {
+          <button type="button" class="opcion" [class.activo]="form.controls.formato.value === formato" (click)="btnElegirFormato(formato)">{{ formato }}</button>
+        }
+      </div>
+
+      <label>
+        Idioma
+        <select formControlName="idioma">
+          <option value="castellano">Castellano</option>
+          <option value="subtitulada">Subtitulada</option>
+        </select>
+      </label>
+
+      <label>
+        Precio
+        <input type="number" formControlName="precio">
+        @if (form.controls.precio.touched && form.controls.precio.invalid) {
+          <small class="error">El precio tiene que ser mayor a 0</small>
+        }
+      </label>
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      <div class="botones">
+        <a routerLink="/admin/funciones" class="btn btn--linea">Cancelar</a>
+        <button type="submit" class="btn" [disabled]="form.invalid || dias().length === 0 || guardando()">
+          {{ guardando() ? 'Creando...' : 'Crear funciones' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

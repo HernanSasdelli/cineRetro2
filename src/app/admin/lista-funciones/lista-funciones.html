@@ -1,0 +1,41 @@
+<div class="cabecera">
+  <h2>Funciones</h2>
+  <a routerLink="/admin/funciones/nueva" class="btn">Nuevas funciones</a>
+</div>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<table class="tabla">
+  <thead>
+    <tr>
+      <th>Fecha y hora</th>
+      <th>Película</th>
+      <th>Sala</th>
+      <th>Formato</th>
+      <th>Idioma</th>
+      <th>Precio</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (f of funciones(); track f.id) {
+      <tr>
+        <td>{{ f.inicio | date:'dd/MM/yyyy HH:mm' }}</td>
+        <td>{{ f.peliculas.titulo }}</td>
+        <td>{{ f.salas.nombre }}</td>
+        <td>{{ f.formato }}</td>
+        <td>{{ f.idioma }}</td>
+        <td>{{ f.precio | currency:'ARS':'symbol-narrow' }}</td>
+        <td>
+          <button type="button" class="btn btn--linea" (click)="btnEliminarFuncion(f)">Eliminar</button>
+        </td>
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="7">No hay funciones próximas.</td>
+      </tr>
+    }
+  </tbody>
+</table>

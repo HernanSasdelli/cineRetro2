@@ -1,0 +1,24 @@
+.panel {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.panel__menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.panel__menu a {
+  padding: 6px 14px;
+  border: 2px solid var(--bordo);
+  border-radius: var(--radio);
+  color: var(--bordo);
+  text-decoration: none;
+}
+
+.panel__menu a.activo {
+  background: var(--bordo);
+  color: var(--tarjeta);
+}

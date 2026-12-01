@@ -1,0 +1,54 @@
+.volver {
+  margin-bottom: 16px;
+}
+
+.compra {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 24px;
+  align-items: start;
+}
+
+.resumen {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.resumen h2 {
+  margin: 0;
+}
+
+.linea {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+}
+
+.total {
+  padding-top: 8px;
+  border-top: 1px solid var(--gris);
+  font-weight: bold;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.check input {
+  width: auto;
+}
+
+@media (max-width: 900px) {
+  .compra {
+    grid-template-columns: 1fr;
+  }
+}

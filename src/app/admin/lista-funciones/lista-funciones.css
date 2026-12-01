@@ -1,0 +1,27 @@
+.cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--tarjeta);
+}
+
+.tabla th,
+.tabla td {
+  padding: 8px;
+  border-bottom: 1px solid var(--gris);
+  text-align: left;
+}
+
+.oculta {
+  opacity: 0.5;
+}
+
+.acciones {
+  display: flex;
+  gap: 8px;
+}

@@ -6,8 +6,15 @@
   <p class="error">{{ error() }}</p>
 } @else {
   <div class="grilla">
-    @for (p of peliculas(); track p.id) {
-      <app-tarjeta-pelicula [pelicula]="p" (elegida)="recibirPelicula($event)"></app-tarjeta-pelicula>
+    @for (p of peliculas(); track p.id; let i = $index) {
+      @if (i < masVendidas().length) {
+        <div class="destacada">
+          <span class="destacada__franja">MÁS VENDIDA #{{ i + 1 }}</span>
+          <app-tarjeta-pelicula [appDestacada]="i + 1" [pelicula]="p" (elegida)="recibirPelicula($event)"></app-tarjeta-pelicula>
+        </div>
+      } @else {
+        <app-tarjeta-pelicula [pelicula]="p" (elegida)="recibirPelicula($event)"></app-tarjeta-pelicula>
+      }
     } @empty {
       <p class="nota">No hay películas en cartelera.</p>
     }

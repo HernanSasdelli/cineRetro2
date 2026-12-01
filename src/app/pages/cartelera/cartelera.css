@@ -3,3 +3,26 @@
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 16px;
 }
+
+.destacada {
+  position: relative;
+}
+
+.destacada__franja {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  padding: 4px;
+  background: var(--naranja);
+  color: var(--tarjeta);
+  font-family: var(--fuente-titulo);
+  text-align: center;
+}
+
+.destacada app-tarjeta-pelicula {
+  display: block;
+  height: 100%;
+  border-radius: var(--radio);
+}

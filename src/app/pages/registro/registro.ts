@@ -38,15 +38,15 @@ export class Registro {
   async registrar() {
     this.error.set('');
     this.enviando.set(true);
-    const v = this.form.value;
-    
+    const valores = this.form.value;
+
     try {
-      await this.auth.registro(v.correo!, v.clave!, {
-        nombre: v.nombre!,
-        apellido: v.apellido!,
-        fecha_nacimiento: v.fecha_nacimiento!,
-        color_ojos: v.color_ojos!,
-        dias_vacaciones: v.dias_vacaciones!,
+      await this.auth.registro(valores.correo!, valores.clave!, {
+        nombre: valores.nombre!,
+        apellido: valores.apellido!,
+        fecha_nacimiento: valores.fecha_nacimiento!,
+        color_ojos: valores.color_ojos!,
+        dias_vacaciones: valores.dias_vacaciones!,
       });
       this.guardado = true;
       this.router.navigate(['/cartelera']);

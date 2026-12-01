@@ -1,0 +1,61 @@
+@if (funcion(); as f) {
+  <a [routerLink]="['/pelicula', f.pelicula_id]" class="btn btn--linea volver">← Volver</a>
+
+  <h1>{{ f.peliculas.titulo }}</h1>
+  <p class="nota">{{ f.inicio | date:'dd/MM/yyyy HH:mm' }} · {{ f.salas.nombre }} · {{ f.formato }} · {{ f.idioma }}</p>
+
+  <div class="compra">
+    <app-mapa-butacas [ocupadas]="ocupadas()" [elegidas]="elegidas()" (butacaTocada)="recibirButaca($event)"></app-mapa-butacas>
+
+    <aside class="tarjeta resumen">
+      <h2>Tu compra</h2>
+      @if (elegidas().length === 0) {
+        <p class="nota">Elegí tus butacas en el mapa.</p>
+      } @else {
+        @for (butaca of elegidas(); track butaca) {
+          <p class="linea">
+            <span>Butaca {{ butaca }} @if (esVip(butaca)) { <strong>VIP</strong> }</span>
+            <span>{{ precioButaca(butaca) | currency:'ARS':'symbol-narrow' }}</span>
+          </p>
+        }
+        <p class="linea total">
+          <span>Total</span>
+          <span>{{ calcularTotal() | currency:'ARS':'symbol-narrow' }}</span>
+        </p>
+      }
+
+      <label>
+        Correo para la entrada
+        <input type="email" [formControl]="correo">
+        @if (correo.touched && correo.invalid) {
+          <small class="error">Ingresá un correo válido</small>
+        }
+      </label>
+
+      @if (restriccionEdad() > 0) {
+        @if (auth.perfil()) {
+          @if (!cumpleEdad()) {
+            <p class="error">Esta película es +{{ restriccionEdad() }}: no podés comprar entradas.</p>
+          }
+        } @else {
+          <label class="check">
+            <input type="checkbox" [formControl]="confirmaEdad">
+            Confirmo que tengo {{ restriccionEdad() }} años o más
+          </label>
+        }
+      }
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      <button type="button" class="btn" [disabled]="!puedeComprar()" (click)="btnComprar()">
+        {{ comprando() ? 'Comprando...' : 'Comprar' }}
+      </button>
+    </aside>
+  </div>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else {
+  <p class="nota">Cargando...</p>
+}

@@ -1,0 +1,31 @@
+<div class="sala">
+  <div class="pantalla">PANTALLA</div>
+
+  @for (fila of filas; track fila) {
+    <div class="fila">
+      <span class="letra">{{ fila }}</span>
+      @for (numero of numerosDe(fila); track numero) {
+        <button type="button" class="butaca"
+          [class.vip]="esVip(fila)"
+          [class.accesible]="esAccesible(fila)"
+          [class.ocupada]="ocupadas().includes(nombreButaca(fila, numero))"
+          [class.elegida]="elegidas().includes(nombreButaca(fila, numero))"
+          [class.pasillo]="esPasillo(fila, numero)"
+          [disabled]="ocupadas().includes(nombreButaca(fila, numero))"
+          [title]="nombreButaca(fila, numero)"
+         (click)="btnTocarButaca(nombreButaca(fila, numero))">{{ numero }}
+        </button>
+        
+      }
+      <span class="letra">{{ fila }}</span>
+    </div>
+  }
+
+  <div class="referencias">
+    <span><i class="butaca"></i> Libre</span>
+    <span><i class="butaca elegida"></i> Elegida</span>
+    <span><i class="butaca ocupada"></i> Ocupada</span>
+    <span><i class="butaca vip"></i> VIP</span>
+    <span><i class="butaca accesible"></i> Accesible</span>
+  </div>
+</div>

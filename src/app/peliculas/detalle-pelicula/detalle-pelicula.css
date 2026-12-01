@@ -19,6 +19,10 @@
   border-radius: var(--radio);
 }
 
+.detalle__info {
+  min-width: 0;
+}
+
 .detalle__info h1 {
   margin-top: 0;
 }
@@ -38,6 +42,65 @@
   border: 1px solid var(--bordo);
   border-radius: var(--radio);
   color: var(--bordo);
+}
+
+.opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.opcion {
+  padding: 6px 12px;
+  border: 2px solid var(--bordo);
+  border-radius: var(--radio);
+  background: transparent;
+  color: var(--bordo);
+  font-family: var(--fuente-texto);
+  cursor: pointer;
+}
+
+.opcion.activo {
+  background: var(--bordo);
+  color: var(--tarjeta);
+}
+
+.horarios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.horario {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 14px;
+  border: 2px solid var(--oscuro);
+  border-radius: var(--radio);
+  background: var(--tarjeta);
+  font-family: var(--fuente-texto);
+  text-align: left;
+  cursor: pointer;
+}
+
+.horario:hover {
+  border-color: var(--naranja);
+}
+
+.promedio {
+  color: var(--naranja);
+  font-size: 1.2rem;
+}
+
+.resena {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--gris);
+}
+
+.resena p {
+  margin: 4px 0 0;
 }
 
 @media (max-width: 700px) {

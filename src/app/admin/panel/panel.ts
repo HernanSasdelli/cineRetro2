@@ -1,7 +1,9 @@
 import { Component } from '@angular/core';
 
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+
 @Component({
-  imports: [],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
   selector: 'app-panel',
   styleUrl: './panel.css',
   templateUrl: './panel.html',

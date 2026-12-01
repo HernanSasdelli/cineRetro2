@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Layout } from './compartidos/layout/layout';
 
@@ -9,5 +9,5 @@ import { Layout } from './compartidos/layout/layout';
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = signal('cine-retro2');
+
 }
