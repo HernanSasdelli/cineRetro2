@@ -34,5 +34,8 @@ export class Compras {
     if (error) throw error;
     if (!data) throw new Error('No existe esa compra');
     return data as Pedido;
-    }
+  }
+
+
+  
 }
