@@ -1,0 +1,47 @@
+<div class="cabecera">
+  <h2>Cupones</h2>
+  <a routerLink="/admin/cupones/nuevo" class="btn">Nuevo cupón</a>
+</div>
+
+<p class="nota">Si a un cliente le tocan varios, la compra aplica el de mayor porcentaje.</p>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<table class="tabla">
+  <thead>
+    <tr>
+      <th>Nombre</th>
+      <th>Descuento</th>
+      <th>Para quién</th>
+      <th>Estado</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (cupon of cupones(); track cupon.id) {
+      <tr [class.oculta]="!cupon.activo">
+        <td>{{ cupon.nombre }}</td>
+        <td>{{ cupon.porcentaje }}%</td>
+        <td>
+          @if (cupon.solo_primera_compra) {
+            Primera compra
+          } @else if (cupon.edad_minima) {
+            Mayores de {{ cupon.edad_minima }}
+          } @else {
+            Todos los registrados
+          }
+        </td>
+        <td>{{ cupon.activo ? 'Activo' : 'Inactivo' }}</td>
+        <td>
+          <button type="button" class="btn btn--linea" (click)="btnCambiarEstadoCupon(cupon)">{{ cupon.activo ? 'Desactivar' : 'Activar' }}</button>
+        </td>
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="5">No hay cupones.</td>
+      </tr>
+    }
+  </tbody>
+</table>

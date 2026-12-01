@@ -18,10 +18,33 @@
             <span>{{ precioButaca(butaca) | currency:'ARS':'symbol-narrow' }}</span>
           </p>
         }
-        <p class="linea total">
-          <span>Total</span>
-          <span>{{ calcularTotal() | currency:'ARS':'symbol-narrow' }}</span>
+        <p class="linea subtotal">
+          <span>Subtotal</span>
+          <span>{{ calcularSubtotal() | currency:'ARS':'symbol-narrow' }}</span>
         </p>
+        @if (descuento(); as d) {
+          <p class="linea descuento">
+            <span>{{ d.nombre }} (−{{ d.porcentaje }}%)</span>
+            <span>−{{ calcularDescuento() | currency:'ARS':'symbol-narrow' }}</span>
+          </p>
+        }
+        @if (calcularCreditoUsado() > 0) {
+          <p class="linea descuento">
+            <span>Crédito usado</span>
+            <span>−{{ calcularCreditoUsado() | currency:'ARS':'symbol-narrow' }}</span>
+          </p>
+        }
+        <p class="linea total">
+          <span>A pagar</span>
+          <span>{{ calcularAPagar() | currency:'ARS':'symbol-narrow' }}</span>
+        </p>
+        @if (calcularPuntos() > 0) {
+          <p class="nota">Vas a sumar {{ calcularPuntos() }} puntos.</p>
+        }
+      }
+
+      @if (credito() > 0) {
+        <app-usar-credito [credito]="credito()" (cambioUsarCredito)="recibirUsarCredito($event)"></app-usar-credito>
       }
 
       <label>
@@ -43,6 +66,10 @@
             Confirmo que tengo {{ restriccionEdad() }} años o más
           </label>
         }
+      }
+
+      @if (esPersonal()) {
+        <p class="error">El personal del cine no puede comprar entradas.</p>
       }
 
       @if (error()) {

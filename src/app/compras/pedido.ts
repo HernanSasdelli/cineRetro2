@@ -23,3 +23,8 @@ export interface Pedido {
   candy_entregado_en: string | null;
   cancelada_en: string | null;
 }
+
+export interface Descuento {
+  nombre: string;
+  porcentaje: number;
+}

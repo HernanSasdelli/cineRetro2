@@ -75,6 +75,21 @@ export const routes: Routes = [
         data: { roles: ['admin'] },
         loadComponent: () => import('./admin/form-funcion/form-funcion').then(m => m.FormFuncion),
       },
+            {
+        path: 'precios',
+        data: { roles: ['admin'] },
+        loadComponent: () => import('./admin/lista-precios/lista-precios').then(m => m.ListaPrecios),
+      },
+      {
+        path: 'cupones',
+        data: { roles: ['admin'] },
+        loadComponent: () => import('./admin/lista-cupones/lista-cupones').then(m => m.ListaCupones),
+      },
+      {
+        path: 'cupones/nuevo',
+        data: { roles: ['admin'] },
+        loadComponent: () => import('./admin/form-cupon/form-cupon').then(m => m.FormCupon),
+      },
       {
         path: 'peliculas/:id',
         data: { roles: ['admin'] },

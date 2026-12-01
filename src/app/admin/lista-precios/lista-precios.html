@@ -1,0 +1,32 @@
+<h2>Precios por formato</h2>
+<p class="nota">Es el precio que se sugiere al crear funciones. Las funciones ya creadas mantienen su precio. Las butacas VIP cuestan un 50% más.</p>
+
+@if (mensaje()) {
+  <p class="exito">{{ mensaje() }}</p>
+}
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<table class="tabla">
+  <thead>
+    <tr>
+      <th>Formato</th>
+      <th>Precio actual</th>
+      <th>Nuevo precio</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (precio of precios(); track precio.formato) {
+      <tr>
+        <td>{{ precio.formato }}</td>
+        <td>{{ precio.precio | currency:'ARS':'symbol-narrow' }}</td>
+        <td><input #nuevoPrecio type="number" [value]="precio.precio"></td>
+        <td>
+          <button type="button" class="btn btn--linea" (click)="btnGuardarPrecio(precio.formato, nuevoPrecio.value)">Guardar</button>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

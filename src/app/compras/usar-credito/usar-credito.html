@@ -1,0 +1,7 @@
+<div class="credito">
+  <span>Tenés {{ credito() | currency:'ARS':'symbol-narrow' }} de crédito</span>
+  <label class="check">
+    <input type="checkbox" (change)="btnCambiarUsarCredito($event)">
+    Usar mi crédito
+  </label>
+</div>

@@ -30,7 +30,7 @@ export class Funciones {
   }
 
 
-    async traerFuncionesDePelicula(peliculaId: number): Promise<FuncionConDatos[]> {
+  async traerFuncionesDePelicula(peliculaId: number): Promise<FuncionConDatos[]> {
     const { data, error } = await this.sb
         .from('funciones')
         .select('*, peliculas(titulo), salas(nombre)')
@@ -39,6 +39,12 @@ export class Funciones {
         .order('inicio');
     if (error) throw error;
     return data as FuncionConDatos[];
+  }
+
+
+  async guardarPrecio(formato: string, precio: number) {
+    const { error } = await this.sb.from('precios').update({ precio: precio }).eq('formato', formato);
+    if (error) throw error;
   }
 
   async traerUnaFuncion(id: number): Promise<FuncionConDatos> {

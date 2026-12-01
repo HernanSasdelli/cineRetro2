@@ -3,13 +3,17 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Auth } from '../../compartidos/auth';
+
+
 import { Funciones } from '../../funciones/funciones';
 import { FuncionConDatos } from '../../funciones/funcion';
 import { Compras } from '../../compras/compras';
 import { MapaButacas } from '../../compras/mapa-butacas/mapa-butacas';
+import { UsarCredito } from '../../compras/usar-credito/usar-credito';
+import { Descuento } from '../../compras/pedido';
 
 @Component({
-  imports: [CurrencyPipe, DatePipe, ReactiveFormsModule, RouterLink, MapaButacas],
+  imports: [CurrencyPipe, DatePipe, ReactiveFormsModule, RouterLink, MapaButacas, UsarCredito],
   selector: 'app-compra',
   styleUrl: './compra.css',
   templateUrl: './compra.html',
@@ -26,6 +30,9 @@ export class Compra implements OnInit {
   funcion = signal<FuncionConDatos | null>(null);
   ocupadas = signal<string[]>([]);
   elegidas = signal<string[]>([]);
+  descuento = signal<Descuento | null>(null);
+  credito = signal(0);
+  usarCredito = signal(false);
   comprando = signal(false);
   error = signal('');
 
@@ -37,13 +44,24 @@ export class Compra implements OnInit {
       await this.auth.revisarSesion;
       this.funcion.set(await this.funcionesService.traerUnaFuncion(this.funcionId));
       this.ocupadas.set(await this.comprasService.traerOcupadas(this.funcionId));
-      const perfil = this.auth.perfil();
-      if (perfil) {
-        this.correo.setValue(perfil.email);
-      }
+      await this.cargarDatosDelCliente();
     } catch {
       this.error.set('No se pudo cargar la función.');
     }
+  }
+
+  async cargarDatosDelCliente() {
+    const perfil = this.auth.perfil();
+    if (!perfil) {
+      return;
+    }
+    this.correo.setValue(perfil.email);
+    this.descuento.set(await this.comprasService.traerMiDescuento());
+    this.credito.set(await this.comprasService.traerMiCredito());
+  }
+
+  recibirUsarCredito(usar: boolean) {
+    this.usarCredito.set(usar);
   }
 
   recibirButaca(butaca: string) {
@@ -86,12 +104,44 @@ export class Compra implements OnInit {
     return precio;
   }
 
-  calcularTotal(): number {
-    let total = 0;
+  calcularSubtotal(): number {
+    let subtotal = 0;
     for (const butaca of this.elegidas()) {
-      total = total + this.precioButaca(butaca);
+      subtotal = subtotal + this.precioButaca(butaca);
     }
-    return total;
+    return subtotal;
+  }
+
+  calcularDescuento(): number {
+    const porcentaje = this.descuento()?.porcentaje ?? 0;
+    return this.calcularSubtotal() * porcentaje / 100;
+  }
+
+  calcularTotal(): number {
+    return this.calcularSubtotal() - this.calcularDescuento();
+  }
+
+  calcularCreditoUsado(): number {
+    if (!this.usarCredito()) {
+      return 0;
+    }
+    return Math.min(this.credito(), this.calcularTotal());
+  }
+
+  calcularAPagar(): number {
+    return this.calcularTotal() - this.calcularCreditoUsado();
+  }
+
+  calcularPuntos(): number {
+    if (!this.auth.perfil()) {
+      return 0;
+    }
+    return Math.floor(this.calcularAPagar());
+  }
+
+  esPersonal(): boolean {
+    const rol = this.auth.perfil()?.rol;
+    return rol === 'admin' || rol === 'empleado';
   }
 
   restriccionEdad(): number {
@@ -125,14 +175,14 @@ export class Compra implements OnInit {
   }
 
   puedeComprar(): boolean {
-    return this.elegidas().length > 0 && this.correo.valid && this.cumpleEdad() && !this.comprando();
+    return this.elegidas().length > 0 && this.correo.valid && this.cumpleEdad() && !this.esPersonal() && !this.comprando();
   }
 
   async btnComprar() {
     this.error.set('');
     this.comprando.set(true);
     try {
-      const codigo = await this.comprasService.comprar(this.funcionId, this.elegidas(), this.correo.value!);
+      const codigo = await this.comprasService.comprar(this.funcionId, this.elegidas(), this.correo.value!, this.usarCredito());
       this.router.navigate(['/entrada', codigo]);
     } catch (e: any) {
       if (e.code === '23505') {

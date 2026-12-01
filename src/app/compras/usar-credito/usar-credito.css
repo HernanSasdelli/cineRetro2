@@ -1,0 +1,20 @@
+.credito {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border: 1px dashed var(--exito);
+  border-radius: var(--radio);
+  color: var(--exito);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--texto);
+}
+
+.check input {
+  width: auto;
+}
